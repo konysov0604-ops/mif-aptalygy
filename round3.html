@@ -1660,5 +1660,300 @@ header{
  }
 })();
 </script>
+ <style>
+/* Соңғы салынған тақтаны алып, фотоны қайта көрсетеміз */
+.layout > .panel:first-child{
+ position:absolute;
+ inset:0;
+ width:1600px;
+ height:900px;
+ margin:0;
+ padding:0;
+ border:0;
+ border-radius:0;
+ background:transparent;
+ box-shadow:none;
+ overflow:visible;
+ pointer-events:none;
+ z-index:3;
+}
+
+#board{
+ position:absolute;
+ inset:0;
+ display:block;
+ width:1600px;
+ height:900px;
+ max-height:none;
+ margin:0;
+ padding:0;
+ filter:none;
+ pointer-events:none;
+}
+
+/* Кодпен салынған бұрынғы ұяшықтарды жасыру */
+#board > rect,
+#board > circle,
+#board > polygon,
+#board > text,
+#board > .pawn{
+ visibility:hidden!important;
+}
+
+/* Жаңа қабаттағы фишкалар ғана көрінеді */
+#board > #photoPawns,
+#board > #photoPawns *{
+ visibility:visible!important;
+}
+
+.board-heading,
+.home-cover,
+.layout > .panel:first-child > .note{
+ display:none!important;
+}
+
+/* Басқару батырмалары қолжетімді болсын */
+.layout > .panel:last-child{
+ z-index:5;
+}
+
+#home,
+#fullscreen{
+ z-index:8;
+}
+</style>
+
+<script>
+(function(){
+ const svgBoard=document.getElementById("board");
+ const svgNS="http://www.w3.org/2000/svg";
+
+ /*
+  Координаттар таңдалған ludo-bg.png суретінің
+  1672 × 941 өлшеміне сәйкес берілген.
+ */
+ svgBoard.setAttribute("viewBox","0 0 1672 941");
+ svgBoard.setAttribute("preserveAspectRatio","none");
+
+ const previousLayer=document.getElementById("photoPawns");
+ if(previousLayer)previousLayer.remove();
+
+ const layer=document.createElementNS(svgNS,"g");
+ layer.id="photoPawns";
+ svgBoard.append(layer);
+
+ function element(tag,attributes,parent=layer){
+  const node=document.createElementNS(svgNS,tag);
+
+  Object.entries(attributes).forEach(function(entry){
+   node.setAttribute(entry[0],entry[1]);
+  });
+
+  parent.append(node);
+  return node;
+ }
+
+ /*
+  Фотоға басылған қозғалмайтын фишкаларды жабамыз.
+  Үйлердің алтын жиектері көрініп қалады.
+ */
+ element("ellipse",{
+  cx:383,cy:325,rx:45,ry:59,
+  fill:"#123689"
+ });
+
+ element("ellipse",{
+  cx:832,cy:325,rx:45,ry:59,
+  fill:"#66218e"
+ });
+
+ element("ellipse",{
+  cx:343,cy:688,rx:47,ry:61,
+  fill:"#087c86"
+ });
+
+ const homes=[
+  [383,335],
+  [832,335],
+  [343,696]
+ ];
+
+ /*
+  Суреттегі ұяшық орталықтары.
+  Үстіңгі, көлденең және төменгі жолдар
+  бөлек өлшенеді: фото перспективасы ескеріледі.
+ */
+ function photoCell(row,column){
+  if(row<=5){
+   const y=[232,271,309,347,386,422][row];
+
+   const left=[554,552,550,548,546,544][row];
+   const middle=[607,607,607,607,607,607][row];
+   const right=[659,660,661,662,663,664][row];
+
+   const x={
+    6:left,
+    7:middle,
+    8:right
+   }[column];
+
+   return [x,y];
+  }
+
+  if(row>=6&&row<=8){
+   const index=row-6;
+   const y=[455,500,547][index];
+
+   if(column<=5){
+    const first=[229,221,212][index];
+    const last=[483,481,479][index];
+
+    return [
+     first+(last-first)*column/5,
+     y
+    ];
+   }
+
+   if(column>=9){
+    const first=[729,731,734][index];
+    const last=[987,991,996][index];
+
+    return [
+     first+(last-first)*(column-9)/5,
+     y
+    ];
+   }
+
+   return [607,500];
+  }
+
+  const y={
+   9:597,
+   10:646,
+   11:694,
+   12:742,
+   13:785,
+   14:807
+  }[row];
+
+  const x={
+   6:541-(row-9)*1.7,
+   7:603,
+   8:665+(row-9)*1.7
+  }[column];
+
+  return [x,y];
+ }
+
+ /*
+  Фотода төменгі жолда бес ұяшық бар.
+  Сондықтан кодтағы артық қатар алынып тасталады.
+ */
+ const photoRing=ring.filter(function(cell){
+  return cell[0]!==13;
+ });
+
+ const entries=[
+  [6,1],
+  [1,8],
+  [12,6]
+ ];
+
+ const photoLanes=[
+  [[7,1],[7,2],[7,3],[7,4],[7,5]],
+  [[1,7],[2,7],[3,7],[4,7],[5,7]],
+  [[12,7],[11,7],[10,7],[9,7]]
+ ];
+
+ const photoRoutes=entries.map(function(entry,team){
+  const start=photoRing.findIndex(function(cell){
+   return cell[0]===entry[0]&&cell[1]===entry[1];
+  });
+
+  const common=Array.from(
+   {length:photoRing.length-1},
+   function(_,index){
+    return photoRing[(start+index)%photoRing.length];
+   }
+  );
+
+  return [
+   ...common.map(function(cell){
+    return photoCell(cell[0],cell[1]);
+   }),
+   ...photoLanes[team].map(function(cell){
+    return photoCell(cell[0],cell[1]);
+   }),
+   [607,503]
+  ];
+ });
+
+ const movingPawns=colors.map(function(color,team){
+  const group=element("g",{
+   "aria-label":(team+1)+"-топ фишкасы"
+  });
+
+  element("ellipse",{
+   cx:0,cy:18,rx:16,ry:6,
+   fill:"#0008"
+  },group);
+
+  element("path",{
+   d:"M-8,-5 L-15,16 Q0,27 15,16 L8,-5 Z",
+   fill:"url(#pawn"+team+")",
+   stroke:"#ffe5a4",
+   "stroke-width":1.7
+  },group);
+
+  element("circle",{
+   cx:0,cy:-14,r:12,
+   fill:"url(#pawn"+team+")",
+   stroke:"#d5edff",
+   "stroke-width":1.3
+  },group);
+
+  return group;
+ });
+
+ /*
+  Ойынның ұпайы мен жауап тексеруі өзгермейді.
+  Тек фишканың суреттегі орны жаңарады.
+ */
+ paintPawns=function(positions=state.positions){
+  const points=positions.map(function(position,team){
+   if(position===0)return homes[team];
+
+   const route=photoRoutes[team];
+   const index=Math.min(position,route.length)-1;
+
+   return route[index];
+  });
+
+  points.forEach(function(point,team){
+   const overlap=points.some(function(other,index){
+    return index!==team&&
+     Math.abs(other[0]-point[0])<2&&
+     Math.abs(other[1]-point[1])<2;
+   });
+
+   const shift=overlap?(team-1)*11:0;
+
+   movingPawns[team].setAttribute(
+    "transform",
+    "translate("+
+     (point[0]+shift)+","+
+     (point[1]-5)+
+    ") scale("+(overlap?.8:1)+")"
+   );
+  });
+ };
+
+ document.querySelectorAll(".home-cover").forEach(function(node){
+  node.remove();
+ });
+
+ paintPawns();
+})();
+</script>
 </body>
 </html>
