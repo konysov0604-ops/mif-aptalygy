@@ -705,3 +705,321 @@ if(memoryOnly){
  update();
 })();
 </script>
+<style>
+html{
+ min-height:100%;
+ background:#02091e;
+}
+
+body{
+ position:relative;
+ width:1600px;
+ height:900px;
+ min-height:900px;
+ margin:0;
+ overflow:hidden;
+ background:#02091e;
+ transform-origin:top left;
+}
+
+#teamsPhoto{
+ position:absolute;
+ inset:0;
+ width:1600px;
+ height:900px;
+ pointer-events:none;
+}
+
+main{
+ position:absolute;
+ inset:0;
+ width:1600px;
+ height:900px;
+ max-width:none;
+ margin:0;
+ padding:0;
+}
+
+main > h1,
+main > .note{
+ display:none;
+}
+
+header{
+ position:static;
+}
+
+#home{
+ position:absolute;
+ left:20px;
+ top:33px;
+ width:280px;
+ height:55px;
+ padding:0;
+ border:0;
+ background:transparent;
+ box-shadow:none;
+ color:transparent;
+}
+
+#showLists{
+ position:absolute;
+ left:1270px;
+ top:33px;
+ width:310px;
+ height:55px;
+ padding:0;
+ border:0;
+ background:transparent;
+ box-shadow:none;
+ color:transparent;
+}
+
+#home:hover,
+#showLists:hover{
+ background:#ffffff22;
+}
+
+#reset{
+ position:absolute;
+ left:1370px;
+ bottom:15px;
+ min-height:35px;
+ padding:7px 12px;
+ font-size:13px;
+}
+
+/* Есім енгізу */
+.form{
+ position:static;
+ display:block;
+ margin:0;
+}
+
+.form > div:first-child > label{
+ display:none;
+}
+
+#person{
+ position:absolute;
+ left:733px;
+ top:180px;
+ width:480px;
+ height:39px;
+ min-height:0;
+ padding:3px 12px;
+ border:0;
+ border-radius:0;
+ background:#06123b;
+ color:white;
+ font-size:26px;
+}
+
+#person::placeholder{
+ color:#b9cae7;
+ font-size:18px;
+}
+
+.form > div:last-child > label{
+ display:none;
+}
+
+/* Мұғалім және оқушы таңдауы */
+.role-buttons{
+ position:absolute;
+ left:610px;
+ top:237px;
+ display:flex;
+ justify-content:center;
+ gap:15px;
+ width:380px;
+ z-index:5;
+}
+
+.role-choice{
+ min-height:43px;
+ padding:8px 20px;
+ font-size:17px;
+}
+
+/* Суреттегі есіктердің үстіндегі басылатын аймақтар */
+.doors{
+ position:static;
+ display:block;
+ max-width:none;
+ margin:0;
+}
+
+.portal{
+ position:absolute;
+ top:351px;
+ width:228px;
+ height:395px;
+ padding:0;
+ border:0;
+ border-radius:115px 115px 0 0;
+ background:transparent;
+ box-shadow:none;
+ overflow:hidden;
+}
+
+.portal:nth-child(1){left:291px}
+.portal:nth-child(2){left:685px}
+.portal:nth-child(3){left:1079px}
+
+.inside{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ border-radius:115px 115px 0 0;
+ background:transparent;
+ overflow:hidden;
+}
+
+.door{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ padding:0;
+ border:0;
+ border-radius:115px 115px 0 0;
+ background:transparent;
+ box-shadow:none;
+ transform:none;
+ transition:none;
+}
+
+.door .symbol,
+.door strong,
+.door::after,
+.pedestal{
+ display:none;
+}
+
+.portal:hover:not(.open){
+ filter:none;
+}
+
+.portal:hover:not(.open) .door{
+ background:#ffffff16;
+ box-shadow:inset 0 0 25px #ffdf8a77;
+}
+
+/* Таңдалған есіктегі жарық */
+.portal.open .door{
+ transform:none;
+ background:
+  radial-gradient(ellipse,#fff4b6dd,#70cfff77 45%,transparent 80%);
+ box-shadow:inset 0 0 45px #fff4bbaa;
+ animation:doorGlow 1s ease both;
+}
+
+@keyframes doorGlow{
+ from{opacity:0}
+ to{opacity:1}
+}
+
+#warning{
+ position:absolute;
+ left:450px;
+ bottom:15px;
+ width:700px;
+ margin:0;
+ font-size:15px;
+}
+
+/* Топ құрамы бөлек терезеде ашылады */
+#teamsListDialog{
+ width:min(1150px,95vw);
+ max-height:85vh;
+ padding:25px;
+ border:3px solid #e9c46d;
+ border-radius:24px;
+ background:linear-gradient(145deg,#15326b,#05112c);
+ color:white;
+}
+
+#teamsListDialog::backdrop{
+ background:#020719cc;
+ backdrop-filter:blur(7px);
+}
+
+#teamsListDialog h2{
+ color:#ffe49f;
+ margin-top:0;
+}
+
+#teamsListDialog #results{
+ max-width:none;
+ margin:20px 0;
+ text-align:left;
+}
+
+#teamsListDialog .team-list{
+ grid-template-columns:repeat(3,minmax(0,1fr));
+}
+
+@media(prefers-reduced-motion:reduce){
+ .portal.open .door{animation:none}
+}
+</style>
+
+<script>
+(function(){
+ const photo=document.createElement("img");
+ photo.id="teamsPhoto";
+ photo.src="teams-bg.png";
+ photo.alt="Топқа бөлетін үш сиқырлы есік";
+ document.body.prepend(photo);
+
+ photo.addEventListener("error",function(){
+  document.getElementById("warning").textContent=
+   "teams-bg.png табылмады. Файл атауын тексеріңіз.";
+ });
+
+ /* Топ құрамын негізгі экранның үстінде ашу */
+ const listsDialog=document.createElement("dialog");
+ listsDialog.id="teamsListDialog";
+
+ const heading=document.createElement("h2");
+ heading.textContent="ТОП ҚҰРАМДАРЫ";
+
+ const close=document.createElement("button");
+ close.className="btn gold";
+ close.textContent="ЖАБУ";
+ close.onclick=function(){
+  listsDialog.close();
+ };
+
+ const results=document.getElementById("results");
+ results.hidden=false;
+
+ listsDialog.append(heading,results,close);
+ document.body.append(listsDialog);
+
+ document.getElementById("showLists").onclick=function(){
+  renderLists();
+  if(!listsDialog.open)listsDialog.showModal();
+ };
+
+ function fitTeams(){
+  const scale=Math.min(
+   window.innerWidth/1600,
+   window.innerHeight/900
+  );
+
+  document.body.style.transform="scale("+scale+")";
+
+  document.body.style.marginLeft=
+   Math.max(0,(window.innerWidth-1600*scale)/2)+"px";
+
+  document.body.style.marginTop=
+   Math.max(0,(window.innerHeight-900*scale)/2)+"px";
+ }
+
+ window.addEventListener("resize",fitTeams);
+ fitTeams();
+})();
+</script>
