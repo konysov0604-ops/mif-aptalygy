@@ -304,8 +304,8 @@ input:focus,select:focus{
     <button class="stage-card" data-stage="1">
       <span class="icon" aria-hidden="true">🔎</span>
       <small>2-КЕЗЕҢ</small>
-      <strong>Көр де, ойлан!</strong>
-      <small>15 сұрақ · Суреттер мен заңдылықтар</small>
+     <strong>МИФ сканворды</strong>
+   <small>15 сөз · Жауапты торкөздерге жазу</small>
     </button>
 
     <button class="stage-card" data-stage="2">
@@ -659,6 +659,10 @@ document.querySelectorAll("[data-stage]").forEach(button => {
     const index = Number(button.dataset.stage);
         if (index === 0) {
       location.href = "round1.html";
+      return;
+    }
+        if (index === 1) {
+      location.href = "round2.html";
       return;
     }
     openModal((index + 1) + "-кезең. " + stageNames[index]);
