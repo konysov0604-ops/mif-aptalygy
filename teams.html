@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>МИФ · Топқа бөлу</title>
+
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark}
+
+body{
+ margin:0;
+ min-height:100svh;
+ color:white;
+ font-family:Arial,sans-serif;
+ background:
+  radial-gradient(ellipse at 50% 25%,#23499888,transparent 65%),
+  radial-gradient(ellipse at bottom,#62298b66,transparent 60%),
+  #030b24;
+}
+
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.55}
+button:focus-visible,input:focus-visible,select:focus-visible{
+ outline:3px solid white;
+ outline-offset:4px;
+}
+
+main{
+ max-width:1250px;
+ margin:auto;
+ padding:25px;
+ text-align:center;
+}
+
+header{
+ display:flex;
+ justify-content:space-between;
+ gap:15px;
+ flex-wrap:wrap;
+}
+
+.btn{
+ min-height:46px;
+ padding:12px 20px;
+ border:2px solid #deb65d;
+ border-radius:14px;
+ color:#fff;
+ background:linear-gradient(#2858a2,#081839);
+ font-weight:bold;
+ box-shadow:inset 0 1px 3px #ffffff66,0 3px #644116;
+}
+
+.gold{
+ color:#302009;
+ background:linear-gradient(#fff0b6,#ffc143);
+}
+
+h1{
+ margin:27px 0 10px;
+ font-size:clamp(32px,5vw,61px);
+ color:#ffe29a;
+ text-shadow:0 3px #744315,0 0 30px #408cff;
+}
+
+.note{
+ color:#c1d6f8;
+ line-height:1.6;
+}
+
+.form{
+ display:flex;
+ justify-content:center;
+ align-items:end;
+ gap:15px;
+ flex-wrap:wrap;
+ margin:25px auto 35px;
+}
+
+label{
+ display:block;
+ text-align:left;
+ color:#e7d9af;
+ margin-bottom:8px;
+}
+
+input,select{
+ padding:13px 16px;
+ border:1px solid #b99b58;
+ border-radius:12px;
+ color:white;
+ background:#081631;
+ min-height:49px;
+}
+
+input{width:300px}
+select{width:190px}
+
+.doors{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:35px;
+ max-width:980px;
+ margin:0 auto;
+}
+
+.portal{
+ position:relative;
+ padding:12px;
+ border:5px solid #d9ac50;
+ border-radius:140px 140px 15px 15px;
+ background:linear-gradient(#ffeaa0,#946024);
+ box-shadow:
+  0 0 30px var(--glow),
+  inset 0 0 0 2px #fff3bc,
+  0 14px 0 #513715;
+ perspective:1000px;
+}
+
+.portal:nth-child(1){--glow:#298aff77;--door:#153f97}
+.portal:nth-child(2){--glow:#b64bff77;--door:#54248b}
+.portal:nth-child(3){--glow:#17dac077;--door:#075d69}
+
+.inside{
+ position:relative;
+ height:350px;
+ border-radius:125px 125px 6px 6px;
+ background:radial-gradient(ellipse,#fff0a4,#294a9655 45%,#020617 75%);
+ overflow:hidden;
+}
+
+.door{
+ position:absolute;
+ inset:0;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ gap:25px;
+ width:100%;
+ border:3px solid #ebc574;
+ border-radius:125px 125px 6px 6px;
+ background:
+  radial-gradient(ellipse at top,#ffffff25,transparent 55%),
+  linear-gradient(110deg,#020b26,var(--door) 55%,#05122e);
+ transform-origin:left center;
+ transition:transform 1s ease;
+ box-shadow:inset 0 0 25px #0009;
+ color:#ffe6a1;
+}
+
+.door::after{
+ content:"";
+ position:absolute;
+ right:18px;
+ top:58%;
+ width:13px;
+ height:30px;
+ border-radius:999px;
+ background:linear-gradient(90deg,#c18a29,#fff0ad,#a36c1d);
+ box-shadow:0 2px 6px #0008;
+}
+
+.door .symbol{
+ font-size:75px;
+ text-shadow:0 0 25px #69d5ff88;
+}
+
+.door strong{
+ padding:12px 20px;
+ border:1px solid #deb65d;
+ border-radius:12px;
+ font-size:25px;
+ background:#03102e88;
+}
+
+.portal.open .door{
+ transform:rotateY(-105deg);
+}
+
+.portal:hover:not(.open){
+ filter:brightness(1.13);
+}
+
+.pedestal{
+ height:20px;
+ margin:20px -20px -5px;
+ border:2px solid #e0b65e;
+ border-radius:50%;
+ background:linear-gradient(#254780,#07122b);
+ box-shadow:0 9px 0 #040b1d,0 0 20px var(--glow);
+}
+
+.warning{
+ color:#ffdd91;
+ min-height:25px;
+}
+
+.results{
+ margin:35px auto 0;
+ max-width:1000px;
+ text-align:left;
+}
+
+.team-list{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:16px;
+}
+
+.team-card{
+ padding:18px;
+ border:2px solid #d1a958;
+ border-radius:18px;
+ background:#0b1c40;
+}
+
+.team-card h3{
+ margin-top:0;
+ color:#ffe29c;
+ overflow-wrap:anywhere;
+}
+
+.team-card p{
+ color:#dce9ff;
+ line-height:1.6;
+ overflow-wrap:anywhere;
+}
+
+dialog{
+ width:min(650px,94vw);
+ padding:35px;
+ border:3px solid #f0cd7c;
+ border-radius:25px;
+ background:linear-gradient(145deg,#193979,#06112c);
+ color:white;
+ text-align:center;
+ box-shadow:0 0 70px #388aff77;
+}
+
+dialog::backdrop{
+ background:#020718bb;
+ backdrop-filter:blur(6px);
+}
+
+dialog h2{
+ color:#ffe49d;
+ font-size:clamp(35px,6vw,60px);
+ margin:15px 0;
+ overflow-wrap:anywhere;
+}
+
+#personName{
+ font-size:25px;
+ overflow-wrap:anywhere;
+}
+
+@media(max-width:650px){
+ main{padding:16px}
+ .doors{gap:14px}
+ .portal{padding:5px;border-width:3px}
+ .inside{height:250px}
+ .door .symbol{font-size:40px}
+ .door strong{font-size:17px;padding:9px}
+ .door::after{right:8px;width:8px;height:21px}
+ .team-list{grid-template-columns:1fr}
+}
+
+@media(prefers-reduced-motion:reduce){
+ .door{transition:none}
+}
+</style>
+</head>
+
+<body>
+<main>
+<header>
+ <button class="btn" id="home">← Басты бет</button>
+
+ <div>
+  <button class="btn" id="showLists">Топ құрамдары</button>
+  <button class="btn" id="reset">Қайта бөлу</button>
+ </div>
+</header>
+
+<h1>СИҚЫРЛЫ ЕСІКТЕР</h1>
+
+<p class="note">
+ Бір есікті таңда — өз тобыңды тап!
+</p>
+
+<section class="form">
+ <div>
+  <label for="person">Қатысушының аты</label>
+  <input id="person" maxlength="50"
+   placeholder="Енгізу міндетті емес"
+   autocomplete="off">
+ </div>
+
+ <div>
+  <label for="role">Қатысушы</label>
+  <select id="role">
+   <option value="student">Оқушы</option>
+   <option value="teacher">Мұғалім</option>
+  </select>
+ </div>
+</section>
+
+<section class="doors" aria-label="Есік таңдау">
+ <div class="portal">
+  <div class="inside">
+   <button class="door" data-door="0">
+    <span class="symbol" aria-hidden="true">π</span>
+    <strong>1-ЕСІК</strong>
+   </button>
+  </div>
+  <div class="pedestal"></div>
+ </div>
+
+ <div class="portal">
+  <div class="inside">
+   <button class="door" data-door="1">
+    <span class="symbol" aria-hidden="true">⚛</span>
+    <strong>2-ЕСІК</strong>
+   </button>
+  </div>
+  <div class="pedestal"></div>
+ </div>
+
+ <div class="portal">
+  <div class="inside">
+   <button class="door" data-door="2">
+    <span class="symbol" aria-hidden="true">⌘</span>
+    <strong>3-ЕСІК</strong>
+   </button>
+  </div>
+  <div class="pedestal"></div>
+ </div>
+</section>
+
+<p id="warning" class="warning" role="status"></p>
+
+<section id="results" class="results" hidden>
+ <div id="teamLists" class="team-list"></div>
+</section>
+</main>
+
+<dialog id="resultDialog" aria-labelledby="teamName">
+ <p id="personName"></p>
+ <h2 id="teamName"></h2>
+ <p>тобына қош келдіңіз!</p>
+ <button class="btn gold" id="next">КЕЛЕСІ ҚАТЫСУШЫ →</button>
+</dialog>
+
+<script>
+"use strict";
+
+const MAIN_KEY="mif-aptalygy-v1";
+const DRAW_KEY="mif-team-draw-v1";
+const $=id=>document.getElementById(id);
+
+let names=["1-топ","2-топ","3-топ"];
+let draw={members:[],serial:0};
+let busy=false;
+let memoryOnly=false;
+
+function load(){
+ if(memoryOnly)return;
+
+ try{
+  const main=JSON.parse(localStorage.getItem(MAIN_KEY));
+
+  if(
+   main&&Array.isArray(main.names)&&main.names.length===3
+  ){
+   names=main.names.map((name,index)=>
+    typeof name==="string"&&name.trim()
+     ?name.slice(0,30):(index+1)+"-топ"
+   );
+  }
+
+  const saved=JSON.parse(localStorage.getItem(DRAW_KEY));
+
+  if(saved&&Array.isArray(saved.members)){
+   draw.members=saved.members.filter(member=>
+    member&&
+    typeof member.name==="string"&&
+    ["teacher","student"].includes(member.role)&&
+    Number.isInteger(member.team)&&
+    member.team>=0&&member.team<3
+   );
+
+   draw.serial=Number.isInteger(saved.serial)&&saved.serial>=0
+    ?saved.serial:draw.members.length;
+  }
+ }catch{
+  memoryOnly=true;
+ }
+}
+
+function save(){
+ try{
+  localStorage.setItem(DRAW_KEY,JSON.stringify(draw));
+ }catch{
+  memoryOnly=true;
+ }
+
+ $("warning").textContent=memoryOnly
+  ?"Сақтау қолжетімсіз. Бетті жаңартпаңыз."
+  :"";
+}
+
+function randomIndex(length){
+ const values=new Uint32Array(1);
+ const limit=Math.floor(4294967296/length)*length;
+
+ do{
+  crypto.getRandomValues(values);
+ }while(values[0]>=limit);
+
+ return values[0]%length;
+}
+
+function chooseTeam(role){
+ const totals=[0,0,0];
+ const roleTotals=[0,0,0];
+
+ draw.members.forEach(member=>{
+  totals[member.team]++;
+  if(member.role===role)roleTotals[member.team]++;
+ });
+
+ /* Алдымен жалпы саны ең аз топтар */
+ const minimum=Math.min(...totals);
+
+ let candidates=[0,1,2].filter(team=>
+  totals[team]===minimum
+ );
+
+ /* Солардың ішінен осы рөлі аз топтарды таңдау */
+ const roleMinimum=Math.min(
+  ...candidates.map(team=>roleTotals[team])
+ );
+
+ candidates=candidates.filter(team=>
+  roleTotals[team]===roleMinimum
+ );
+
+ return candidates[randomIndex(candidates.length)];
+}
+
+function renderLists(){
+ $("teamLists").replaceChildren();
+
+ names.forEach((name,team)=>{
+  const card=document.createElement("article");
+  card.className="team-card";
+
+  const heading=document.createElement("h3");
+  heading.textContent=name;
+  card.append(heading);
+
+  const members=draw.members.filter(member=>
+   member.team===team
+  );
+
+  if(members.length===0){
+   const empty=document.createElement("p");
+   empty.textContent="Қатысушы әлі бөлінген жоқ.";
+   card.append(empty);
+  }
+
+  members.forEach((member,index)=>{
+   const paragraph=document.createElement("p");
+   paragraph.textContent=
+    (index+1)+". "+member.name+
+    (member.role==="teacher"?" · мұғалім":" · оқушы");
+
+   card.append(paragraph);
+  });
+
+  $("teamLists").append(card);
+ });
+}
+
+function lock(value){
+ busy=value;
+
+ document.querySelectorAll("[data-door]").forEach(button=>{
+  button.disabled=value;
+ });
+
+ $("person").disabled=value;
+ $("role").disabled=value;
+ $("reset").disabled=value;
+}
+
+function openDoor(button){
+ if(busy)return;
+
+ load();
+
+ const role=$("role").value;
+ const enteredName=$("person").value.trim();
+
+ const team=chooseTeam(role);
+
+ draw.serial++;
+
+ const name=enteredName||
+  (role==="teacher"?"Мұғалім ":"Оқушы ")+draw.serial;
+
+ draw.members.push({
+  name,
+  role,
+  team
+ });
+
+ save();
+ lock(true);
+
+ const portal=button.closest(".portal");
+ portal.classList.add("open");
+
+ setTimeout(()=>{
+  $("personName").textContent=name;
+  $("teamName").textContent=names[team];
+
+  const colors=["#8dc4ff","#dfb4ff","#87ffe1"];
+  $("teamName").style.color=colors[team];
+
+  renderLists();
+  $("resultDialog").showModal();
+ },1050);
+}
+
+document.querySelectorAll("[data-door]").forEach(button=>{
+ button.onclick=()=>openDoor(button);
+});
+
+function nextPerson(){
+ if($("resultDialog").open){
+  $("resultDialog").close();
+ }
+
+ document.querySelectorAll(".portal").forEach(portal=>{
+  portal.classList.remove("open");
+ });
+
+ $("person").value="";
+ lock(false);
+ $("person").focus();
+}
+
+$("next").onclick=nextPerson;
+
+/* Escape басқанда да келесі қатысушыға дайындау */
+$("resultDialog").addEventListener("cancel",event=>{
+ event.preventDefault();
+ nextPerson();
+});
+
+$("showLists").onclick=()=>{
+ renderLists();
+ $("results").hidden=!$("results").hidden;
+};
+
+$("reset").onclick=()=>{
+ if(busy)return;
+
+ if(!confirm(
+  "Топқа бөлуді қайта бастаймыз ба? "+
+  "Бөлінген қатысушылар тізімі тазаланады. "+
+  "Сайыс ұпайлары өзгермейді."
+ ))return;
+
+ draw={members:[],serial:0};
+ save();
+ renderLists();
+};
+
+$("home").onclick=()=>{
+ if(!busy)location.href="index.html";
+};
+
+window.addEventListener("storage",event=>{
+ if(
+  !busy&&
+  [MAIN_KEY,DRAW_KEY].includes(event.key)
+ ){
+  load();
+  renderLists();
+ }
+});
+
+load();
+renderLists();
+
+if(memoryOnly){
+ $("warning").textContent=
+  "Сақтау қолжетімсіз. Бетті жаңартпаңыз.";
+}
+</script>
+</body>
+</html>
