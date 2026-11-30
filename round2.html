@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>МИФ сканворды · 2-кезең</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark}
+body{
+ margin:0;min-height:100svh;color:#fff;
+ font-family:Arial,sans-serif;
+ background:
+ radial-gradient(ellipse at 15% 5%,#174eb277,transparent 55%),
+ radial-gradient(ellipse at 90% 80%,#7428b155,transparent 50%),
+ #030b22;
+}
+button,input{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:default;opacity:.45}
+button:focus-visible,input:focus-visible{
+ outline:3px solid #fff;outline-offset:3px;
+}
+header{max-width:1500px;margin:auto;padding:20px;text-align:center}
+h1{
+ color:#ffdc80;font-size:clamp(28px,4vw,52px);
+ margin:14px 0 8px;text-shadow:0 3px 0 #684115,0 0 30px #428fff;
+}
+.subtitle{color:#c7d8ff}
+.toolbar{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:12px;flex-wrap:wrap;
+}
+.btn{
+ border:1px solid #dbb65d;border-radius:12px;
+ padding:12px 18px;background:linear-gradient(#193f85,#081a43);
+ color:#fff;min-height:46px;
+}
+.gold{
+ background:linear-gradient(#fff1b5,#ffc343);
+ color:#251600;font-weight:bold;
+}
+.scores{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:14px;margin-top:22px;
+}
+.team{
+ padding:14px 10px;border:2px solid #bd9447;
+ border-radius:18px;background:linear-gradient(#163a81,#071532);
+ overflow-wrap:anywhere;
+}
+.team.active{
+ border-color:#fff1a6;box-shadow:0 0 24px #ffd76466;
+}
+.team strong{display:block;margin-top:6px;color:#ffdc80;font-size:30px}
+.turn{color:#ffe79b;font-size:20px;margin-bottom:0}
+main{
+ max-width:1500px;margin:auto;padding:0 20px 30px;
+ display:grid;grid-template-columns:minmax(0,1.1fr) minmax(330px,1fr);
+ gap:22px;align-items:start;
+}
+.panel{
+ padding:20px;border:2px solid #d8ad53;border-radius:22px;
+ background:linear-gradient(145deg,#122855ee,#050f2cee);
+ box-shadow:0 0 28px #2869db33,inset 0 0 30px #1f56aa22;
+}
+.board-scroll{overflow:auto;padding:5px}
+.crossword{
+ display:grid;gap:2px;width:100%;
+ min-width:410px;max-width:660px;margin:auto;
+}
+.cell{
+ position:relative;aspect-ratio:1;border:1px solid #c7a352;
+ border-radius:4px;background:linear-gradient(#1b3a76,#0b1b43);
+ display:flex;align-items:center;justify-content:center;
+ font-weight:bold;font-size:clamp(10px,1.3vw,19px);padding:0;
+ color:#fff;
+}
+.cell.empty{visibility:hidden}
+.cell.focused{
+ background:linear-gradient(#97742a,#4d3815);
+ border-color:#ffe9a6;box-shadow:0 0 7px #ffd76e55;
+}
+.cell.solved{
+ background:linear-gradient(#1c7754,#0b3c30);
+ border-color:#76e9b6;color:#caffdf;
+}
+.cell.focused.solved{outline:2px solid #ffe292;outline-offset:-2px}
+.cell.wrong{
+ background:#a02b43;border-color:#ffb0b0;
+}
+.cell.correct{
+ background:#167c4e;border-color:#9effcc;
+}
+.cell small{
+ position:absolute;left:2px;top:0;
+ font-size:clamp(6px,.65vw,10px);color:#ffe6a4;
+}
+.cell .letter{margin-top:3px}
+.legend{color:#c8d6f2;font-size:14px;line-height:1.6}
+.subject{
+ margin-top:20px;margin-bottom:9px;color:#ffdf8d;
+}
+.numbers{display:flex;flex-wrap:wrap;gap:8px}
+.number{
+ min-width:45px;min-height:43px;border:1px solid #b48d48;
+ border-radius:10px;background:#15346b;color:#ffe6a5;
+}
+.number.active{outline:2px solid #ffe99e;background:#68501f}
+.number.done{background:#14563f;border-color:#70dab0;color:#caffdf}
+.meta{color:#a8c8ff;font-size:15px}
+h2{font-size:clamp(21px,2vw,29px);line-height:1.5}
+.answer{
+ width:100%;padding:17px;border:2px solid #729ee7;
+ border-radius:13px;background:#030e28;color:white;
+ text-align:center;letter-spacing:3px;font-size:25px;
+ text-transform:uppercase;
+}
+.answer.good{border-color:#66ffb2;background:#104832}
+.answer.bad{border-color:#ff8099;background:#53172c}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.message{
+ min-height:54px;padding:13px;border-radius:12px;
+ line-height:1.5;background:#ffffff08;margin:15px 0;
+}
+.message.good{background:#12563e;color:#b7ffda}
+.message.bad{background:#682237;color:#ffd1d9}
+.keyboard{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+.key{
+ min-height:43px;padding:6px 0;border:1px solid #617fbd;
+ border-radius:8px;background:linear-gradient(#254780,#112348);color:white;
+ font-size:20px;
+}
+.key:hover{background:#385e9a}
+.key.wide{grid-column:span 3;font-size:15px}
+.status{color:#ffd88a;text-align:center;line-height:1.5}
+.complete{color:#9dffd2;text-align:center;font-size:22px}
+@media(max-width:950px){
+ main{grid-template-columns:1fr}
+ .crossword{max-width:580px}
+ .cell{font-size:16px}
+ .cell small{font-size:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .cell{transition:background .2s,box-shadow .2s}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="toolbar">
+  <button class="btn" id="home">← Басты бет</button>
+  <span class="subtitle">2-КЕЗЕҢ · 15 СӨЗ · ӘР ЖАУАПҚА 20 ҰПАЙ</span>
+ </div>
+ <h1>МИФ СКАНВОРДЫ</h1>
+ <div id="scores" class="scores"></div>
+ <p class="turn" id="turn"></p>
+ <p class="status" id="storageStatus" role="status"></p>
+</header>
+
+<main>
+ <section class="panel">
+  <div class="board-scroll">
+   <div id="crossword" class="crossword"
+        aria-label="15 сөзден тұратын сканворд"></div>
+  </div>
+  <p class="legend">
+   Алтын түсті торкөздер — таңдалған сөз.
+   Жасыл әріптер — табылған жауаптар.
+   Сұрақты төмендегі нөмірлер арқылы таңдаңыз.
+  </p>
+  <p id="progress" class="legend"></p>
+  <div id="numbers"></div>
+ </section>
+
+ <section class="panel">
+  <p class="meta" id="meta"></p>
+  <h2 id="clue"></h2>
+
+  <label class="legend" for="answer">
+   Жауапты жазыңыз:
+  </label>
+  <input id="answer" class="answer"
+   autocomplete="off" autocapitalize="characters"
+   spellcheck="false" aria-describedby="message">
+
+  <div class="actions">
+   <button class="btn gold" id="check">ТЕКСЕРУ</button>
+   <button class="btn" id="next" hidden>КЕЛЕСІ ТОП →</button>
+  </div>
+
+  <p id="message" class="message" role="status" aria-live="polite"></p>
+
+  <div id="keyboard" class="keyboard"
+       aria-label="Қазақша экрандық пернетақта"></div>
+
+  <p class="legend">
+   Қате жауапқа ұпай берілмейді, дұрыс сөз ашылмайды.
+   Нәтижені көрген соң «Келесі топ» батырмасын басыңыз.
+  </p>
+  <p id="complete" class="complete" hidden>
+   Сканворд шешілді! Екінші кезең аяқталды.
+  </p>
+ </section>
+</main>
+
+<script>
+"use strict";
+
+const KEY="mif-aptalygy-v1";
+const $=id=>document.getElementById(id);
+
+/*
+ d: 0 — көлденең, 1 — тігінен.
+ Сөздер бір-бірімен қиылысады.
+*/
+const words=[
+ {word:"ДИАМЕТР",r:9,c:12,d:1,subject:"Математика",
+ clue:"Шеңбердің екі нүктесін қосатын кесінділердің ішіндегі ең ұзыны. Ол міндетті түрде центрден өтеді. Бұл не?"},
+ {word:"РАДИУС",r:7,c:17,d:1,subject:"Математика",
+ clue:"Шеңбердің центрін оның кез келген нүктесімен қосқанда ұзындығы өзгермейтін кесінді қалай аталады?"},
+ {word:"БҰРЫШ",r:0,c:9,d:1,subject:"Математика",
+ clue:"Екі сәуленің бастау нүктесі ортақ. Сәулелерді ұзартқанмен, олардың арасындағы бұл геометриялық шаманың мәні өзгермейді. Ол не?"},
+ {word:"ТЕҢДЕУ",r:14,c:12,d:0,subject:"Математика",
+ clue:"Мен жай санды өрнек емеспін. Құрамымда белгісіз бар, ал оның кез келген мәні мені дұрыс теңдікке айналдырмайды. Мені шешу үшін жарамды мәндерді табады. Мен немін?"},
+ {word:"ПЕРИМЕТР",r:5,c:14,d:1,subject:"Математика",
+ clue:"Аудандары бірдей екі тік төртбұрышты қоршауға әртүрлі ұзындықтағы қоршау қажет болуы мүмкін. Қай геометриялық шама әртүрлі болып тұр?"},
+ {word:"ҮЙКЕЛІС",r:2,c:3,d:1,subject:"Физика",
+ clue:"Бір күш шананың сырғанауын тежейді, бірақ сол күш болмаса адам жерден итеріліп жүре алмайды. Сырғанауға қарсы әсер ететін бұл құбылыс қалай аталады?"},
+ {word:"ИНЕРЦИЯ",r:10,c:12,d:0,subject:"Физика",
+ clue:"Автобус алға қозғала бастағанда жолаушы артқа шалқаяды, ал тежелгенде алға ұмтылады. Екі жағдайды да түсіндіретін дене қасиеті қандай?"},
+ {word:"ҚЫСЫМ",r:10,c:3,d:0,subject:"Физика",
+ clue:"Адамның салмағы өзгермеді. Бірақ қарға шаңғымен шыққанда аз батады, шаңғысыз шыққанда терең батады. Тіреу ауданы өзгергенде қай физикалық шама өзгереді?"},
+ {word:"ЭНЕРГИЯ",r:5,c:10,d:1,subject:"Физика",
+ clue:"Сарқыраған суда, сығылған серіппеде және зарядталған батареяда оның әртүрлі түрі бар. Жұмыс істелгенде ол бір денеден екіншісіне берілуі мүмкін. Бұл қандай шама?"},
+ {word:"ДИФФУЗИЯ",r:14,c:15,d:1,subject:"Физика",
+ clue:"Бояу тамшысын тыныш суға тамыздық. Араластырмасақ та, уақыт өте түсі жайылады. Бөлшектердің ретсіз қозғалысынан заттардың өздігінен араласуы қалай аталады?"},
+ {word:"АЛГОРИТМ",r:3,c:7,d:1,subject:"Информатика",
+ clue:"Орындаушы тапсырманы шешу үшін менің қадамдарымды белгіленген ретпен орындайды. Нұсқауларым нақты, түсінікті және орындалатын болуы керек. Мен немін?"},
+ {word:"ЦИКЛ",r:6,c:0,d:0,subject:"Информатика",
+ clue:"Бір команданы жүз рет көшіріп жазудың орнына осы құрылымды қолдануға болады. Тоқтау шарты қате берілсе, қайталану шексіз жалғасуы мүмкін. Ол не?"},
+ {word:"АҚПАРАТ",r:5,c:12,d:0,subject:"Информатика",
+ clue:"Бір хабарды мәтінмен де, дыбыспен де, суретпен де жеткізуге болады. Ұсыну түрі өзгергенмен, адам қабылдайтын мағына сақталуы мүмкін. Не жеткізіліп тұр?"},
+ {word:"ПРОЦЕССОР",r:7,c:6,d:0,subject:"Информатика",
+ clue:"Мен файлдарды ұзақ сақтайтын қойма емеспін. Бағдарлама командаларын орындаймын, есептеулерді өңдеймін. Компьютердің қай құрылғысымын?"},
+ {word:"АЙНЫМАЛЫ",r:3,c:2,d:0,subject:"Информатика",
+ clue:"Ойын басында менің мәнім нөл болды. Әр дұрыс жауаптан кейін мәнім өзгерді, бірақ бағдарламадағы атым сол күйінде қалды. Ұпайды сақтайтын бұл атаулы шама не?"}
+];
+
+let game,round,current=0,locked=false;
+let feedback=null;
+let storageWarning="";
+
+function load(){
+ let saved={};
+ try{
+  saved=JSON.parse(localStorage.getItem(KEY))||{};
+ }catch{
+  storageWarning="Браузерде сақтау қолжетімсіз болуы мүмкін.";
+ }
+ game={
+  ...saved,
+  names:["1-топ","2-топ","3-топ"],
+  scores:[0,0,0]
+ };
+
+ if(Array.isArray(saved.names)&&saved.names.length===3)
+  game.names=saved.names.map((n,i)=>
+   typeof n==="string"&&n.trim()?n.slice(0,30):(i+1)+"-топ");
+
+ if(Array.isArray(saved.scores)&&saved.scores.length===3)
+  game.scores=saved.scores.map(n=>Number.isFinite(n)&&n>=0?n:0);
+
+ const stored=saved.crosswordV1;
+ round={
+  turn:stored&&Number.isInteger(stored.turn)&&stored.turn>=0&&stored.turn<3
+   ?stored.turn:0,
+  solved:{}
+ };
+
+ if(stored&&stored.solved&&typeof stored.solved==="object"){
+  words.forEach((w,i)=>{
+   const winner=stored.solved[i];
+   if(Number.isInteger(winner)&&winner>=0&&winner<3)
+    round.solved[i]=winner;
+  });
+ }
+
+ game.crosswordV1=round;
+}
+
+function save(){
+ game.crosswordV1=round;
+ try{
+  localStorage.setItem(KEY,JSON.stringify(game));
+  storageWarning="";
+ }catch{
+  storageWarning=
+   "Өзгерістер осы бетте қолданылды. Браузерде сақтау мүмкін болмады; бетті жаңартпаңыз.";
+ }
+ $("storageStatus").textContent=storageWarning;
+}
+
+load();
+
+function solved(i){
+ return Object.prototype.hasOwnProperty.call(round.solved,i);
+}
+
+function point(w,k){
+ return [w.r+(w.d?k:0),w.c+(w.d?0:k)];
+}
+
+const cells=new Map();
+let rows=0,cols=0;
+
+words.forEach((w,i)=>{
+ [...w.word].forEach((letter,k)=>{
+  const [r,c]=point(w,k),key=r+","+c;
+  let cell=cells.get(key);
+  if(!cell){
+   cell={r,c,letter,members:[],starts:[]};
+   cells.set(key,cell);
+  }else if(cell.letter!==letter){
+   throw new Error("Сөздердің қиылысында қате бар.");
+  }
+  cell.members.push(i);
+  if(k===0)cell.starts.push(i+1);
+  rows=Math.max(rows,r+1);
+  cols=Math.max(cols,c+1);
+ });
+});
+
+function renderScores(){
+ $("scores").replaceChildren();
+ game.names.forEach((name,i)=>{
+  const card=document.createElement("div");
+  card.className="team"+(round.turn===i?" active":"");
+  const label=document.createElement("span");
+  label.textContent=name;
+  const score=document.createElement("strong");
+  score.textContent=game.scores[i]+" ҰПАЙ";
+  card.append(label,score);
+  $("scores").append(card);
+ });
+ const finished=Object.keys(round.solved).length===words.length;
+ $("turn").textContent=finished
+  ?"Екінші кезең аяқталды!"
+  :"КЕЗЕК: "+game.names[round.turn];
+}
+
+function renderGrid(){
+ const board=$("crossword");
+ board.replaceChildren();
+ board.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
+
+ for(let r=0;r<rows;r++){
+  for(let c=0;c<cols;c++){
+   const cell=cells.get(r+","+c);
+   const element=document.createElement(cell?"button":"div");
+   element.className="cell";
+
+   if(!cell){
+    element.classList.add("empty");
+    board.append(element);
+    continue;
+   }
+
+   const isSolved=cell.members.some(i=>solved(i));
+   const isCurrent=cell.members.includes(current);
+
+   if(isSolved)element.classList.add("solved");
+   if(isCurrent)element.classList.add("focused");
+   if(isCurrent&&feedback)
+    element.classList.add(feedback.correct?"correct":"wrong");
+
+   let letter=isSolved?cell.letter:"";
+   if(isCurrent&&feedback){
+    const offset=words[current].d?r-words[current].r:c-words[current].c;
+    letter=isSolved?cell.letter:([...feedback.value][offset]||"");
+   }
+
+   if(cell.starts.length){
+    const number=document.createElement("small");
+    number.textContent=cell.starts.join("/");
+    element.append(number);
+   }
+
+   const text=document.createElement("span");
+   text.className="letter";
+   text.textContent=letter;
+   element.append(text);
+   element.setAttribute("aria-label",
+    "Торкөз. Сұрақтар: "+cell.members.map(i=>i+1).join(", ")+
+    (isSolved?". Әріп: "+cell.letter:""));
+
+   element.onclick=()=>{
+    if(locked)return;
+    const next=cell.members.find(i=>i!==current&&!solved(i))
+     ??cell.members.find(i=>!solved(i))
+     ??cell.members[0];
+    selectWord(next);
+   };
+
+   board.append(element);
+  }
+ }
+}
+
+function renderNumbers(){
+ $("numbers").replaceChildren();
+
+ ["Математика","Физика","Информатика"].forEach(subject=>{
+  const heading=document.createElement("h3");
+  heading.className="subject";
+  heading.textContent=subject;
+
+  const group=document.createElement("div");
+  group.className="numbers";
+
+  words.forEach((w,i)=>{
+   if(w.subject!==subject)return;
+   const button=document.createElement("button");
+   button.className="number"+
+    (i===current?" active":"")+(solved(i)?" done":"");
+   button.textContent=(solved(i)?"✓ ":"")+(i+1);
+   button.disabled=locked;
+   button.onclick=()=>selectWord(i);
+   group.append(button);
+  });
+
+  $("numbers").append(heading,group);
+ });
+}
+
+function render(){
+ renderScores();
+ renderGrid();
+ renderNumbers();
+
+ const w=words[current],done=solved(current);
+ $("meta").textContent=
+  (current+1)+"-СҰРАҚ · "+w.subject+" · "+
+  [...w.word].length+" ӘРІП · "+(w.d?"ТІГІНЕН ↓":"КӨЛДЕНЕҢ →");
+ $("clue").textContent=w.clue;
+
+ $("answer").disabled=locked||done;
+ $("answer").maxLength=w.word.length;
+ $("check").disabled=locked||done;
+ $("next").hidden=!locked;
+ $("keyboard").querySelectorAll("button").forEach(b=>{
+  b.disabled=locked||done;
+ });
+
+ const count=Object.keys(round.solved).length;
+ $("progress").textContent="Табылған сөздер: "+count+" / 15";
+ $("complete").hidden=count!==15;
+ $("storageStatus").textContent=storageWarning;
+
+ if(done&&!locked){
+  $("answer").value=w.word;
+  $("answer").className="answer good";
+  $("message").className="message good";
+  $("message").textContent=
+   "Бұл сөз табылған. 20 ұпай "+game.names[round.solved[current]]+
+   " тобына берілген.";
+ }
+}
+
+function selectWord(index){
+ if(locked)return;
+ current=index;
+ feedback=null;
+ $("answer").value="";
+ $("answer").className="answer";
+ $("message").className="message";
+ $("message").textContent="Жауапты енгізіп, «Тексеру» батырмасын басыңыз.";
+ render();
+}
+
+function normalize(value){
+ return value.normalize("NFC")
+  .toLocaleUpperCase("kk-KZ")
+  .replace(/\s+/g,"");
+}
+
+function check(){
+ if(locked||solved(current))return;
+
+ const value=normalize($("answer").value);
+ if(!value){
+  $("message").textContent="Алдымен жауап жазыңыз.";
+  return;
+ }
+
+ if([...value].length!==[...words[current].word].length){
+  $("message").className="message";
+  $("message").textContent=
+   "Жауап "+words[current].word.length+" әріптен тұруы керек.";
+  return;
+ }
+
+ // Басқа ашық бетте өзгерген ұпайларды да ескереміз.
+ const oldGame=game,oldRound=round;
+ load();
+ if(storageWarning){
+  game=oldGame;
+  round=oldRound;
+ }
+
+ if(solved(current)){
+  feedback=null;
+  render();
+  return;
+ }
+
+ const correct=value===words[current].word;
+ feedback={correct,value};
+ locked=true;
+ $("answer").value=value;
+
+ if(correct){
+  round.solved[current]=round.turn;
+  game.scores[round.turn]+=20;
+ }
+
+ // Нәтижеден кейін кезек келесі топқа дайын тұрады.
+ const answeredName=game.names[round.turn];
+ round.turn=(round.turn+1)%3;
+ save();
+
+ $("answer").className="answer "+(correct?"good":"bad");
+ $("message").className="message "+(correct?"good":"bad");
+ $("message").textContent=correct
+  ?"ДҰРЫС! "+answeredName+" тобына +20 ұпай. «Келесі топ» батырмасын басыңыз."
+  :"ҚАТЕ. Ұпай берілмейді. Дұрыс жауап жасырын қалады. «Келесі топ» батырмасын басыңыз.";
+
+ render();
+}
+
+$("check").onclick=check;
+
+$("next").onclick=()=>{
+ locked=false;
+ feedback=null;
+ $("answer").value="";
+ $("answer").className="answer";
+ $("message").className="message";
+ $("message").textContent="Кезектегі топ сұрақ таңдасын.";
+
+ if(solved(current)){
+  const next=words.findIndex((w,i)=>!solved(i));
+  if(next>=0)current=next;
+ }
+
+ render();
+
+ if(Object.keys(round.solved).length===15){
+  $("message").textContent=
+   "Барлық сөз табылды! Ұпайлар басты беттегі рейтингте сақталды.";
+ }
+};
+
+function editKey(key){
+ if(locked||solved(current))return;
+ const input=$("answer");
+ const start=input.selectionStart??input.value.length;
+ const end=input.selectionEnd??start;
+
+ if(key==="clear"){
+  input.value="";
+  input.focus();
+  return;
+ }
+
+ let nextValue,nextPosition;
+ if(key==="back"){
+  const from=start===end?Math.max(0,start-1):start;
+  nextValue=input.value.slice(0,from)+input.value.slice(end);
+  nextPosition=from;
+ }else{
+  nextValue=input.value.slice(0,start)+key+input.value.slice(end);
+  nextPosition=start+key.length;
+ }
+
+ if(nextValue.length>words[current].word.length)return;
+ input.value=nextValue;
+ input.focus();
+ input.setSelectionRange(nextPosition,nextPosition);
+}
+
+const letters="АӘБВГҒДЕЁЖЗИЙКҚЛМНҢОӨПРСТУҰҮФХҺЦЧШЩЪЫІЬЭЮЯ";
+[...letters].forEach(letter=>{
+ const button=document.createElement("button");
+ button.className="key";
+ button.textContent=letter;
+ button.onpointerdown=e=>e.preventDefault();
+ button.onclick=()=>editKey(letter);
+ $("keyboard").append(button);
+});
+
+[
+ ["back","⌫ Өшіру"],
+ ["clear","Тазалау"]
+].forEach(([key,label])=>{
+ const button=document.createElement("button");
+ button.className="key wide";
+ button.textContent=label;
+ button.onpointerdown=e=>e.preventDefault();
+ button.onclick=()=>editKey(key);
+ $("keyboard").append(button);
+});
+
+$("answer").addEventListener("keydown",event=>{
+ if(event.key==="Enter"&&!event.isComposing){
+  event.preventDefault();
+  check();
+ }
+});
+
+$("home").onclick=()=>location.href="index.html";
+
+current=Math.max(0,words.findIndex((w,i)=>!solved(i)));
+selectWord(current);
+</script>
+</body>
+</html>
