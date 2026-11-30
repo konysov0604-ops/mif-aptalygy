@@ -657,6 +657,10 @@ const stageNames = [
 document.querySelectorAll("[data-stage]").forEach(button => {
   button.addEventListener("click", () => {
     const index = Number(button.dataset.stage);
+        if (index === 0) {
+      location.href = "round1.html";
+      return;
+    }
     openModal((index + 1) + "-кезең. " + stageNames[index]);
     content.append(paragraph(
       "Бұл кезеңнің 15 сұрағын келесі қадамда қосамыз."
