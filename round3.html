@@ -1580,5 +1580,85 @@ header{
  fitScreen();
 })();
 </script>
+ <style>
+/* Фотодағы тақтаны нақты жұмыс істейтін тақтамен жабу */
+.layout > .panel:first-child{
+ position:absolute;
+ left:100px;
+ top:205px;
+ width:930px;
+ height:635px;
+ padding:10px;
+ border:4px solid #edc976;
+ border-radius:27px;
+ background:
+  radial-gradient(ellipse at center,#17458b,#04102c 75%);
+ box-shadow:
+  inset 0 0 0 3px #84601e,
+  inset 0 0 35px #2679ff33,
+  0 6px 0 #7b511b,
+  0 0 25px #278cff55;
+ overflow:visible;
+ z-index:3;
+}
+
+#board{
+ display:block;
+ width:100%;
+ height:600px;
+ max-height:none;
+ margin:0 auto;
+ filter:drop-shadow(0 7px 5px #0008);
+}
+
+/* Ұяшықтар мен фишкалар бір координатпен салынады */
+#board > rect,
+#board > circle,
+#board > polygon,
+#board > text,
+#board > .pawn,
+#board > .pawn *{
+ visibility:visible!important;
+}
+
+.home-cover{
+ display:none!important;
+}
+
+.board-heading{
+ left:10px;
+ bottom:5px;
+ width:calc(100% - 20px);
+ padding:5px 15px;
+ border:0;
+ background:#061630;
+ font-size:13px;
+}
+
+.layout > .panel:first-child > .note{
+ display:none;
+}
+</style>
+
+<script>
+(function(){
+ const board=document.getElementById("board");
+
+ if(board){
+  board.setAttribute(
+   "preserveAspectRatio",
+   "xMidYMid meet"
+  );
+ }
+
+ document.querySelectorAll(".home-cover").forEach(function(item){
+  item.remove();
+ });
+
+ if(typeof paintPawns==="function"){
+  paintPawns();
+ }
+})();
+</script>
 </body>
 </html>
