@@ -311,8 +311,8 @@ input:focus,select:focus{
     <button class="stage-card" data-stage="2">
       <span class="icon" aria-hidden="true">💡</span>
       <small>3-КЕЗЕҢ</small>
-      <strong>Неліктен?</strong>
-      <small>15 сұрақ · Себебін түсіндіру</small>
+      <strong>МИФ ЛУДО</strong>
+      <small>15 тұжырым · Ақиқат па, жалған ба?</small>
     </button>
 
     <button class="stage-card" data-stage="3">
@@ -663,6 +663,10 @@ document.querySelectorAll("[data-stage]").forEach(button => {
     }
         if (index === 1) {
       location.href = "round2.html";
+      return;
+    }
+        if (index === 2) {
+      location.href = "round3.html";
       return;
     }
     openModal((index + 1) + "-кезең. " + stageNames[index]);
