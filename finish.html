@@ -438,5 +438,330 @@ resize();
 read();
 render();
 </script>
+ <style>
+html{
+ min-height:100%;
+ background:#02091e;
+}
+
+body{
+ position:relative;
+ width:1600px;
+ height:900px;
+ min-height:900px;
+ margin:0;
+ overflow:hidden;
+ background:#02091e;
+ transform-origin:top left;
+}
+
+#finishBackground{
+ position:absolute;
+ inset:0;
+ width:1600px;
+ height:900px;
+ pointer-events:none;
+ z-index:0;
+}
+
+main{
+ position:absolute;
+ inset:0;
+ width:1600px;
+ height:900px;
+ max-width:none;
+ padding:0;
+ margin:0;
+ z-index:2;
+}
+
+main > .eyebrow,
+main > h1,
+main > .trophy,
+main > .winner,
+#podium,
+#thanks,
+main > .note{
+ display:none;
+}
+
+canvas{
+ z-index:4;
+}
+
+/* Нақты нәтижелер суреттегі жазуларды жабады */
+.photo-result{
+ position:absolute;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ padding:2px 10px;
+ overflow:hidden;
+ white-space:nowrap;
+ text-overflow:ellipsis;
+ font-weight:bold;
+ text-align:center;
+}
+
+.photo-name{
+ color:#ffe9ab;
+ background:linear-gradient(#133b7a,#061333);
+ text-shadow:0 2px 3px #000;
+ font-size:28px;
+}
+
+.photo-score{
+ color:#101e3b;
+ background:linear-gradient(#fff6d5,#ead39c);
+ font-size:28px;
+}
+
+.photo-rank{
+ color:#ffe9a7;
+ background:linear-gradient(#bd8334,#72431b);
+ border:1px solid #ffe09b;
+ border-radius:15px;
+ font-size:65px;
+ text-shadow:0 3px 4px #0008;
+}
+
+/* Ортадағы бірінші тұғыр */
+#photoName0{
+ left:705px;
+ top:337px;
+ width:193px;
+ height:32px;
+}
+
+#photoScore0{
+ left:696px;
+ top:386px;
+ width:208px;
+ height:31px;
+}
+
+/* Сол жақтағы екінші тұғыр */
+#photoName1{
+ left:357px;
+ top:403px;
+ width:176px;
+ height:31px;
+}
+
+#photoScore1{
+ left:339px;
+ top:453px;
+ width:204px;
+ height:30px;
+}
+
+/* Оң жақтағы үшінші тұғыр */
+#photoName2{
+ left:1077px;
+ top:419px;
+ width:185px;
+ height:31px;
+}
+
+#photoScore2{
+ left:1070px;
+ top:469px;
+ width:205px;
+ height:31px;
+}
+
+/* Ұпай тең болғандағы нақты орындар */
+#photoRank0{
+ left:748px;
+ top:507px;
+ width:105px;
+ height:103px;
+}
+
+#photoRank1{
+ left:384px;
+ top:528px;
+ width:95px;
+ height:91px;
+ background:linear-gradient(#cbd8ee,#6c819d);
+ color:white;
+}
+
+#photoRank2{
+ left:1118px;
+ top:540px;
+ width:95px;
+ height:80px;
+ background:linear-gradient(#dfad83,#915334);
+}
+
+/* Суреттегі батырмалармен бірдей басылатын аймақтар */
+.actions{
+ position:static;
+ display:block;
+ margin:0;
+}
+
+.actions button{
+ position:absolute;
+ top:790px;
+ height:82px;
+ padding:0;
+ border:0;
+ border-radius:999px;
+ background:transparent;
+ box-shadow:none;
+ color:transparent;
+ text-shadow:none;
+}
+
+.actions button:hover{
+ background:#ffffff20;
+ filter:none;
+ box-shadow:0 0 22px #ffdb7088;
+}
+
+#home{
+ left:224px;
+ width:356px;
+}
+
+#fullscreen{
+ left:610px;
+ width:372px;
+}
+
+#newGame{
+ left:1013px;
+ width:361px;
+}
+
+#preview{
+ position:absolute;
+ left:450px;
+ top:140px;
+ width:700px;
+ margin:0;
+ z-index:6;
+ padding:10px;
+ font-size:18px;
+}
+
+#warning{
+ position:absolute;
+ left:360px;
+ top:15px;
+ width:900px;
+ margin:0;
+ z-index:8;
+ background:#5c1b2f;
+}
+
+#warning:empty{
+ display:none;
+}
+</style>
+
+<script>
+(function(){
+ const image=document.createElement("img");
+ image.id="finishBackground";
+ image.src="finish-bg.png";
+ image.alt="МИФ апталығының қорытынды марапаттау сахнасы";
+ document.body.prepend(image);
+
+ image.addEventListener("error",function(){
+  document.getElementById("warning").textContent=
+   "finish-bg.png табылмады. Суретті finish.html тұрған бумаға жүктеңіз.";
+ });
+
+ const stage=document.createElement("section");
+ stage.id="photoResults";
+ stage.setAttribute("aria-label","Топтардың қорытынды нәтижелері");
+ document.querySelector("main").append(stage);
+
+ function addResult(id,className,text,title){
+  const element=document.createElement("div");
+  element.id=id;
+  element.className="photo-result "+className;
+  element.textContent=text;
+  if(title)element.title=title;
+  stage.append(element);
+ }
+
+ function updatePhotoResults(){
+  stage.replaceChildren();
+
+  const teams=game.names.map(function(name,index){
+   return {
+    name:name,
+    score:game.scores[index],
+    index:index
+   };
+  }).sort(function(a,b){
+   return b.score-a.score||a.index-b.index;
+  });
+
+  teams.forEach(function(team,index){
+   const rank=teams.findIndex(function(other){
+    return other.score===team.score;
+   })+1;
+
+   addResult(
+    "photoName"+index,
+    "photo-name",
+    team.name,
+    team.name
+   );
+
+   addResult(
+    "photoScore"+index,
+    "photo-score",
+    team.score+" ҰПАЙ"
+   );
+
+   addResult(
+    "photoRank"+index,
+    "photo-rank",
+    String(rank)
+   );
+  });
+
+  stage.setAttribute(
+   "aria-label",
+   teams.map(function(team){
+    return team.name+": "+team.score+" ұпай";
+   }).join(". ")
+  );
+ }
+
+ const originalRender=render;
+
+ render=function(){
+  originalRender();
+  updatePhotoResults();
+ };
+
+ function fitScreen(){
+  const scale=Math.min(
+   window.innerWidth/1600,
+   window.innerHeight/900
+  );
+
+  document.body.style.transform="scale("+scale+")";
+
+  document.body.style.marginLeft=
+   Math.max(0,(window.innerWidth-1600*scale)/2)+"px";
+
+  document.body.style.marginTop=
+   Math.max(0,(window.innerHeight-900*scale)/2)+"px";
+ }
+
+ window.addEventListener("resize",fitScreen);
+
+ fitScreen();
+ updatePhotoResults();
+})();
+</script>
 </body>
 </html>
