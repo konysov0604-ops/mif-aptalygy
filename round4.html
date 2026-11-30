@@ -788,7 +788,7 @@ function render(){
   $("questionMeta").textContent=
    game.names[team]+" · "+
    (state.current+1)+"-сандық · "+question[0]+
-   (state.safe?" · Тәуекелсіз":"+". Тігілген ұпай: "+state.bet);
+      (state.safe ? " · Тәуекелсіз" : " · Тігілген ұпай: " + state.bet);
 
   $("questionText").textContent=question[1];
   $("answer").textContent=question[2];
