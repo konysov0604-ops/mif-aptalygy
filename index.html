@@ -318,8 +318,8 @@ input:focus,select:focus{
     <button class="stage-card" data-stage="3">
       <span class="icon" aria-hidden="true">🎁</span>
       <small>4-КЕЗЕҢ</small>
-      <strong>Құпия сандық</strong>
-      <small>15 сұрақ · Финалдық таңдау</small>
+            <strong>МИФ аукционы</strong>
+            <small>15 сандық · Ұпай тігу · Финал</small>
     </button>
   </div>
 
@@ -651,7 +651,7 @@ const stageNames = [
   "Логика алаңы",
   "Көр де, ойлан!",
   "Неліктен?",
-  "Құпия сандық"
+   "МИФ аукционы"
 ];
 
 document.querySelectorAll("[data-stage]").forEach(button => {
@@ -667,6 +667,10 @@ document.querySelectorAll("[data-stage]").forEach(button => {
     }
         if (index === 2) {
       location.href = "round3.html";
+      return;
+    }
+        if (index === 3) {
+      location.href = "round4.html";
       return;
     }
     openModal((index + 1) + "-кезең. " + stageNames[index]);
