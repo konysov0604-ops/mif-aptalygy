@@ -606,3 +606,102 @@ if(memoryOnly){
 </script>
 </body>
 </html>
+<style>
+.role-buttons{
+ display:flex;
+ gap:12px;
+}
+
+.role-choice{
+ min-width:145px;
+ min-height:52px;
+ padding:12px 20px;
+ border:2px solid #dcb55e;
+ border-radius:14px;
+ color:white;
+ font-weight:bold;
+ background:linear-gradient(#244d94,#081a3c);
+ box-shadow:inset 0 1px 3px #ffffff66,0 3px #644217;
+}
+
+.role-choice[aria-pressed="true"]{
+ color:#2f1d05;
+ background:linear-gradient(#fff3bd,#ffc23c);
+ border-color:#fff0b0;
+ box-shadow:0 0 20px #ffd26788;
+}
+
+.role-choice:disabled{
+ opacity:.5;
+ cursor:default;
+}
+
+@media(max-width:550px){
+ .role-choice{
+  min-width:130px;
+ }
+}
+</style>
+
+<script>
+(function(){
+ const select=document.getElementById("role");
+ if(!select)return;
+
+ select.hidden=true;
+
+ const group=document.createElement("div");
+ group.className="role-buttons";
+ group.setAttribute("role","group");
+ group.setAttribute("aria-label","Қатысушының рөлі");
+
+ const choices=[
+  {value:"student",text:"ОҚУШЫ"},
+  {value:"teacher",text:"МҰҒАЛІМ"}
+ ];
+
+ const buttons=[];
+
+ choices.forEach(function(choice){
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="role-choice";
+  button.textContent=choice.text;
+
+  button.onclick=function(){
+   if(select.disabled)return;
+
+   select.value=choice.value;
+
+   select.dispatchEvent(
+    new Event("change",{bubbles:true})
+   );
+  };
+
+  group.append(button);
+  buttons.push({button:button,value:choice.value});
+ });
+
+ select.before(group);
+
+ function update(){
+  buttons.forEach(function(item){
+   item.button.setAttribute(
+    "aria-pressed",
+    String(select.value===item.value)
+   );
+
+   item.button.disabled=select.disabled;
+  });
+ }
+
+ select.addEventListener("change",update);
+
+ new MutationObserver(update).observe(select,{
+  attributes:true,
+  attributeFilter:["disabled"]
+ });
+
+ update();
+})();
+</script>
