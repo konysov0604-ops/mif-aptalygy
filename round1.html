@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1-кезең · Логика алаңы</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+  margin:0;min-height:100svh;color:#fff;
+  font-family:Arial,sans-serif;
+  background:radial-gradient(ellipse at top,#243e92,#050b22 75%);
+}
+button{font:inherit;cursor:pointer}
+button:disabled{cursor:default;opacity:.45}
+button:focus-visible{outline:3px solid white;outline-offset:4px}
+header,main{max-width:1200px;margin:auto;padding:20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{color:#ffdb7c;margin:10px 0;font-size:clamp(25px,4vw,44px)}
+h2{margin:0 0 20px;line-height:1.5;font-size:clamp(20px,2.5vw,30px)}
+p{line-height:1.6}
+.sub{color:#c5d4fc}
+.btn{
+  border:1px solid #759fff;border-radius:12px;
+  background:#14336e;color:white;padding:12px 18px;
+}
+.gold{background:linear-gradient(#ffeeb0,#ffbd35);color:#241500;border-color:#ffe7a0;font-weight:bold}
+.scores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.team{
+  background:#112555;border:1px solid #6998ff;
+  border-radius:16px;padding:16px;text-align:center;
+  overflow-wrap:anywhere;
+}
+.team:nth-child(2){border-color:#ca8eff}
+.team:nth-child(3){border-color:#52ded4}
+.team strong{display:block;color:#ffdb7c;font-size:32px;margin-top:7px}
+.panel{
+  margin-top:24px;padding:clamp(18px,3vw,32px);
+  background:#0a1639e8;border:1px solid #668bd977;border-radius:22px;
+}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:24px}
+.tile{
+  min-height:100px;border:1px solid #e4bd60;border-radius:16px;
+  color:white;background:linear-gradient(135deg,#1d408b,#141d49);
+}
+.tile strong{display:block;font-size:25px;color:#ffdb7c}
+.tile small{display:block;margin-top:10px}
+.tile.done{background:#123e39;border-color:#54c69d}
+.tile.pending{border-color:#d794ff;background:#352459}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.clock{font-size:32px;font-weight:bold;color:#ffdb7c;font-variant-numeric:tabular-nums}
+.clock.ended{color:#ff9b9b}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}
+.option{
+  text-align:left;padding:18px;border:1px solid #7194d9;
+  border-radius:14px;background:#152c5b;color:#fff;line-height:1.5;
+}
+.option.selected{outline:3px solid #ffd979;background:#304480}
+.option.correct{background:#14583f;border-color:#6aefb3;opacity:1}
+.option.wrong{background:#6c263a;border-color:#ff8ba6;opacity:1}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.answer{background:#123d35;border:1px solid #60c899;border-radius:14px;padding:18px;margin-top:20px}
+.award{display:flex;gap:10px;flex-wrap:wrap}
+.award button{flex:1;min-width:140px;overflow-wrap:anywhere}
+.status{color:#ffdf8c;min-height:24px}
+@media(max-width:650px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .options{grid-template-columns:1fr}
+  .team{padding:12px 6px;font-size:14px}
+  header{align-items:flex-start;flex-direction:column}
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <p class="sub" style="margin:0">МИФ АПТАЛЫҒЫ · 1-КЕЗЕҢ</p>
+    <h1>Логика алаңы</h1>
+  </div>
+  <button class="btn" id="home">← Басты бет</button>
+</header>
+
+<main>
+  <div class="scores" id="scores"></div>
+  <p class="status" id="storageStatus" role="status"></p>
+
+  <section id="board" class="panel">
+    <h2>Сұрақты таңдаңыз</h2>
+    <p class="sub">
+      Әр дұрыс жауапқа — 10 ұпай.
+      Жүргізуші жауап берген топты белгілейді.
+      ✓ — аяқталған, ↻ — қаралған сұрақ.
+    </p>
+    <p id="progress"></p>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="question" class="panel" hidden>
+    <div class="topline">
+      <p class="sub" id="questionMeta"></p>
+      <span id="clock" class="clock" role="timer"></span>
+    </div>
+
+    <h2 id="questionText"></h2>
+    <div class="options" id="options"></div>
+
+    <div class="actions">
+      <button class="btn" id="timerButton">▶ Таймерді бастау</button>
+      <button class="btn gold" id="reveal">Жауабын көрсету</button>
+      <button class="btn" id="back">← Сұрақтарға</button>
+    </div>
+
+    <div id="answer" class="answer" hidden></div>
+
+    <div id="awardPanel" hidden>
+      <p>Дұрыс жауап берген топқа 10 ұпай беріңіз:</p>
+      <div id="awardButtons" class="award"></div>
+      <button class="btn" id="noPoints" style="margin-top:12px">
+        Дұрыс жауап болмады — 0 ұпай
+      </button>
+    </div>
+
+    <p class="status" id="result" role="status"></p>
+    <button class="btn" id="undo" hidden>Соңғы бағалауды қайтару</button>
+  </section>
+</main>
+
+<script>
+"use strict";
+
+const KEY="mif-aptalygy-v1";
+const ROUND_KEY="mif-aptalygy-round1-v1";
+
+const questions=[
+{
+ subject:"Математика",
+ text:"Жарыста екінші орында келе жатқан қатысушыны басып оздың. Енді нешінші орындасың?",
+ options:["Бірінші","Екінші","Үшінші","Соңғы"],
+ correct:1,
+ explanation:"Сен екінші орында келе жатқан адамның орнын иелендің."
+},
+{
+ subject:"Математика",
+ text:"Төртбұрышты қағаздың бір бұрышын екі іргелес қабырғасын қиып өтетін түзу бойымен кесіп алдық. Қалған үлкен бөлікте неше бұрыш болады?",
+ options:["Үш","Төрт","Бес","Алты"],
+ correct:2,
+ explanation:"Бір бұрыш қиылып, оның орнына екі жаңа бұрыш пайда болады."
+},
+{
+ subject:"Математика",
+ text:"Екі әке мен екі ұл киноға барды. Әрқайсысына бір билеттен алғанда үш билет жеткілікті болды. Қалай?",
+ options:["Біреуі билетсіз кірді","Олар ата, әке және бала","Бір билет екі адамға арналған","Біреуі кірмеді"],
+ correct:1,
+ explanation:"Ортадағы адам — әрі әке, әрі ұл."
+},
+{
+ subject:"Математика",
+ text:"Барлық шаршы — тіктөртбұрыш. Қай тұжырым дұрыс?",
+ options:["Барлық тіктөртбұрыш — шаршы","Ешбір шаршы тіктөртбұрыш емес","Кейбір тіктөртбұрыштар шаршы болады","Барлық төртбұрыш — шаршы"],
+ correct:2,
+ explanation:"Шаршы — барлық қабырғалары тең тіктөртбұрыш."
+},
+{
+ subject:"Математика",
+ text:"Үш қорапта алма, алмұрт және аралас жеміс бар. «Алма», «Алмұрт», «Аралас» деген жазулардың бәрі қате. Барлық қорапты анықтау үшін бір жемісті қай қораптан алу керек?",
+ options:["«Алма»","«Алмұрт»","«Аралас»","Кез келгенінен"],
+ correct:2,
+ explanation:"«Аралас» деп жазылған қорап аралас бола алмайды. Бір жеміс оның нақты түрін көрсетеді. Қалған екеуін жазуларының қате екенін ескеріп анықтаймыз."
+},
+{
+ subject:"Физика",
+ text:"Автобус кенет тежелгенде жолаушы неге алға ұмтылады?",
+ options:["Ауа итереді","Дене бұрынғы қозғалысын сақтайды","Ауырлық күші жоғалады","Орындық алға тартады"],
+ correct:1,
+ explanation:"Бұл — инерция. Автобус баяулағанда дене бастапқы қозғалысын сақтауға тырысады."
+},
+{
+ subject:"Физика",
+ text:"Бір бөлмедегі металл және ағаш қасықтардың температурасы бірдей. Неге металл суығырақ сезіледі?",
+ options:["Оның температурасы міндетті түрде төмен","Ағаш жылу шығармайды","Металл қолдан жылуды жылдамырақ әкетеді","Металл суық өндіреді"],
+ correct:2,
+ explanation:"Металл ағашқа қарағанда жылуды жақсы өткізеді."
+},
+{
+ subject:"Физика",
+ text:"Күн айнасымен қабырғаға жарық түсіріп тұрмыз. Айнаның жартысын жапсақ, шағылған жарықтың жалпы мөлшері қалай өзгереді?",
+ options:["Міндетті түрде екі дақ пайда болады","Жарық мөлшері азаяды","Жарықтың түсі өзгереді","Жарық мөлшері көбейеді"],
+ correct:1,
+ explanation:"Жарық шағылдыратын ашық аудан азаяды."
+},
+{
+ subject:"Физика",
+ text:"Вакуумда бір биіктіктен қауырсын мен металл шарды тыныштық күйінен қатар жіберді. Қайсысы бұрын түседі?",
+ options:["Қауырсын","Металл шар","Екеуі бір мезетте","Екеуі де құламайды"],
+ correct:2,
+ explanation:"Ауа кедергісі болмағандықтан, екеуінің еркін түсу үдеуі бірдей."
+},
+{
+ subject:"Физика",
+ text:"Желкенді қайықтағы желдеткіш өз желкеніне ауа үрлейді. Қайық міндетті түрде алға жүре ме?",
+ options:["Иә, әрқашан","Нәтиже ауа ағынының қалай бұрылып шығуына байланысты","Міндетті түрде артқа жүреді","Желдеткіш ешқашан әсер етпейді"],
+ correct:1,
+ explanation:"Желдеткіш пен желкенге әсер ететін күштерді бірге қарастырамыз. Қозғалыс ауаның жүйеден қандай бағытпен шығатынына байланысты."
+},
+{
+ subject:"Информатика",
+ text:"Робот есіктің алдында тұр. Оған «есіктен шық» делінді, бірақ есік жабық. Қандай қадам жетіспейді?",
+ options:["Роботтың атын айту","Есікті ашу","Бөлменің түсін анықтау","Интернетке қосылу"],
+ correct:1,
+ explanation:"Алгоритмге есікті ашу әрекетін қосу керек."
+},
+{
+ subject:"Информатика",
+ text:"Файлды басқа бумаға көшіргенде бастапқы файлға не болады?",
+ options:["Міндетті түрде жойылады","Атауы міндетті түрде өзгереді","Өз орнында қалады","Көлемі екі есе азаяды"],
+ correct:2,
+ explanation:"Көшіру кезінде жаңа көшірме жасалады, бастапқы файл сақталады."
+},
+{
+ subject:"Информатика",
+ text:"Бағдарлама «Файл табылмады» деді. Қай тұжырым міндетті түрде дұрыс?",
+ options:["Файл компьютерде мүлде жоқ","Файлды біреу ұрлаған","Бағдарлама көрсетілген жерден файлды таба алмады","Интернет өшкен"],
+ correct:2,
+ explanation:"Файл басқа жерде болуы немесе оның атауы өзгеруі мүмкін."
+},
+{
+ subject:"Информатика",
+ text:"Роботқа «алдың ашық болғанша алға жүр» делінді. Алдында шексіз ашық түзу жол бар. Не болады?",
+ options:["Бір қадамнан кейін тоқтайды","Өздігінен кері бұрылады","Тоқтау шарты орындалмай, жүре береді","Міндетті түрде қате шығады"],
+ correct:2,
+ explanation:"Берілген шарт ешқашан өзгермейді. Тоқтайтын қосымша шарт жоқ."
+},
+{
+ subject:"Информатика",
+ text:"Екі бағдарлама бір сұраққа әртүрлі жауап берді. Дұрыс жауапты анықтау үшін не істеу керек?",
+ options:["Безендірілуі әдемісін таңдау","Бірінші ашылғанына сену","Деректерін, шарттарын және шешу жолын тексеру","Екі жауаптың ортасын алу"],
+ correct:2,
+ explanation:"Бағдарламаның сыртқы көрінісі оның жауабының дұрыстығын дәлелдемейді."
+}
+];
+
+let game={
+ names:["1-топ","2-топ","3-топ"],
+ scores:[0,0,0],seconds:30,sound:true,finished:false
+};
+let round={items:{}};
+
+function readGame(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(KEY));
+  if(!saved)return;
+  game={...game,...saved};
+  if(!Array.isArray(game.names)||game.names.length!==3)
+   game.names=["1-топ","2-топ","3-топ"];
+  game.names=game.names.map((n,i)=>typeof n==="string"?n.slice(0,30):(i+1)+"-топ");
+  if(!Array.isArray(game.scores)||game.scores.length!==3)
+   game.scores=[0,0,0];
+  game.scores=game.scores.map(n=>Number.isFinite(n)&&n>=0?n:0);
+  if(![20,30,45,60].includes(game.seconds))game.seconds=30;
+ }catch{}
+}
+
+readGame();
+
+try{
+ const saved=JSON.parse(localStorage.getItem(ROUND_KEY));
+ if(saved&&saved.items&&typeof saved.items==="object")
+  round.items=saved.items;
+}catch{}
+
+const $=id=>document.getElementById(id);
+let current=null;
+let ticker=null;
+let deadline=0;
+let remaining=game.seconds;
+let lastTick=0;
+
+function save(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(game));
+  localStorage.setItem(ROUND_KEY,JSON.stringify(round));
+  $("storageStatus").textContent="";
+ }catch{
+  $("storageStatus").textContent=
+   "Браузерде сақтау қолжетімсіз. Бетті жаңартсаңыз, соңғы өзгерістер жоғалуы мүмкін.";
+ }
+}
+
+function item(){
+ if(!round.items[current])
+  round.items[current]={selected:null,revealed:false,done:false,winner:null};
+ return round.items[current];
+}
+
+function stopTimer(){
+ if(ticker!==null){
+  remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+  clearInterval(ticker);
+  ticker=null;
+ }
+ $("timerButton").textContent=remaining>0
+  ?"▶ Таймерді жалғастыру":"Уақыт аяқталды";
+}
+
+function paintClock(){
+ $("clock").textContent=remaining+" сек";
+ $("clock").classList.toggle("ended",remaining===0);
+}
+
+function renderScores(){
+ $("scores").replaceChildren();
+ game.names.forEach((name,i)=>{
+  const card=document.createElement("div");
+  card.className="team";
+  const label=document.createElement("span");
+  label.textContent=name;
+  const score=document.createElement("strong");
+  score.textContent=game.scores[i];
+  card.append(label,score);
+  $("scores").append(card);
+ });
+}
+
+function renderBoard(){
+ $("grid").replaceChildren();
+ let done=0;
+ questions.forEach((q,i)=>{
+  const record=round.items[i];
+  if(record?.done)done++;
+  const button=document.createElement("button");
+  button.className="tile"+(record?.done?" done":record?" pending":"");
+  const number=document.createElement("strong");
+  number.textContent=(record?.done?"✓ ":record?"↻ ":"")+(i+1);
+  const subject=document.createElement("small");
+  subject.textContent=q.subject;
+  button.append(number,subject);
+  button.onclick=()=>openQuestion(i);
+  $("grid").append(button);
+ });
+ $("progress").textContent=done===15
+  ?"1-кезең аяқталды! Барлық 15 сұрақ бағаланды."
+  :"Бағаланған сұрақтар: "+done+" / 15";
+}
+
+function renderQuestion(){
+ const q=questions[current],record=item();
+ $("questionMeta").textContent=
+  (current+1)+" / 15 · "+q.subject+" · 10 ұпай";
+ $("questionText").textContent=q.text;
+ $("options").replaceChildren();
+
+ q.options.forEach((text,i)=>{
+  const button=document.createElement("button");
+  button.className="option";
+  button.textContent=["A","Ә","Б","В"][i]+") "+text;
+  if(record.selected===i)button.classList.add("selected");
+  if(record.revealed&&i===q.correct)button.classList.add("correct");
+  if(record.revealed&&record.selected===i&&i!==q.correct)
+   button.classList.add("wrong");
+  button.disabled=record.revealed||remaining===0;
+  button.onclick=()=>{
+   record.selected=i;
+   save();
+   renderQuestion();
+  };
+  $("options").append(button);
+ });
+
+ $("answer").hidden=!record.revealed;
+ $("answer").textContent=
+  "Дұрыс жауап: "+q.options[q.correct]+". "+q.explanation;
+
+ $("reveal").disabled=record.revealed;
+ $("timerButton").disabled=record.revealed||remaining===0;
+ $("awardPanel").hidden=!record.revealed||record.done;
+ $("undo").hidden=!record.done;
+ $("awardButtons").replaceChildren();
+
+ game.names.forEach((name,i)=>{
+  const button=document.createElement("button");
+  button.className="btn gold";
+  button.textContent=name+" +10";
+  button.onclick=()=>award(i);
+  $("awardButtons").append(button);
+ });
+
+ $("result").textContent=record.done
+  ?record.winner===null
+   ?"Сұрақ аяқталды. Ұпай берілген жоқ."
+   :game.names[record.winner]+" тобына 10 ұпай берілді."
+  :record.revealed
+   ?"Жүргізуші: жауап берген топты таңдаңыз."
+   :remaining===0
+    ?"Уақыт аяқталды. Жауапты ашыңыз."
+    :"Топтың жауабын белгілеп, дұрыс жауапты ашыңыз.";
+
+ paintClock();
+}
+
+function openQuestion(index){
+ stopTimer();
+ current=index;
+ const record=item();
+ remaining=Number.isFinite(record.remaining)
+  ?Math.max(0,Math.min(game.seconds,record.remaining))
+  :game.seconds;
+ $("board").hidden=true;
+ $("question").hidden=false;
+ $("timerButton").textContent="▶ Таймерді бастау";
+ save();
+ renderQuestion();
+ window.scrollTo(0,0);
+}
+
+function returnToBoard(){
+ if(current!==null){
+  stopTimer();
+  item().remaining=remaining;
+  save();
+ }
+ $("question").hidden=true;
+ $("board").hidden=false;
+ renderScores();
+ renderBoard();
+}
+
+$("timerButton").onclick=()=>{
+ if(current===null||item().revealed||remaining===0)return;
+ if(ticker!==null){
+  stopTimer();
+  item().remaining=remaining;
+  save();
+  return;
+ }
+ deadline=Date.now()+remaining*1000;
+ lastTick=remaining;
+ $("timerButton").textContent="Ⅱ Таймерді тоқтату";
+ ticker=setInterval(()=>{
+  remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+  if(remaining!==lastTick){
+   lastTick=remaining;
+   item().remaining=remaining;
+   save();
+   paintClock();
+  }
+  if(remaining===0){
+   stopTimer();
+   renderQuestion();
+  }
+ },200);
+};
+
+$("reveal").onclick=()=>{
+ if(current===null||item().revealed)return;
+ stopTimer();
+ item().remaining=remaining;
+ item().revealed=true;
+ save();
+ renderQuestion();
+};
+
+function award(winner){
+ const record=item();
+ if(!record.revealed||record.done)return;
+ // Басқа бетте өзгерген ұпайларды сақтап қаламыз.
+ readGame();
+ if(winner!==null)game.scores[winner]+=10;
+ record.done=true;
+ record.winner=winner;
+ save();
+ renderScores();
+ renderQuestion();
+}
+
+$("noPoints").onclick=()=>award(null);
+
+$("undo").onclick=()=>{
+ const record=item();
+ if(!record.done)return;
+ readGame();
+ if(record.winner!==null)
+  game.scores[record.winner]=Math.max(0,game.scores[record.winner]-10);
+ record.done=false;
+ record.winner=null;
+ save();
+ renderScores();
+ renderQuestion();
+};
+
+$("back").onclick=returnToBoard;
+$("home").onclick=()=>{
+ if(current!==null){
+  stopTimer();
+  item().remaining=remaining;
+  save();
+ }
+ location.href="index.html";
+};
+
+window.addEventListener("pagehide",()=>{
+ if(current!==null){
+  stopTimer();
+  item().remaining=remaining;
+  save();
+ }
+});
+
+renderScores();
+renderBoard();
+</script>
+</body>
+</html>
