@@ -727,5 +727,68 @@ showResults = function(){
 
 document.getElementById("showResults").onclick = showResults;
 </script>
+  <style>
+#restartContest{
+ position:fixed;
+ right:18px;
+ top:18px;
+ z-index:100;
+ padding:12px 20px;
+ border:2px solid #ffe29b;
+ border-radius:14px;
+ color:#2e1b04;
+ font-family:Arial,sans-serif;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+ background:linear-gradient(#fff1b4,#ffc13a);
+ box-shadow:0 3px 0 #875317,0 0 18px #ffd36055;
+}
+</style>
+
+<button id="restartContest" type="button">
+ ↻ САЙЫСТЫ ҚАЙТА БАСТАУ
+</button>
+
+<script>
+(function(){
+ document.getElementById("restartContest").onclick=function(){
+  const accepted=confirm(
+   "Сайысты басынан бастаймыз ба?\n\n"+
+   "Барлық ұпай, төрт турдың нәтижелері және топқа бөлу тізімі тазаланады.\n"+
+   "Топ атаулары мен баптаулар сақталады."
+  );
+
+  if(!accepted)return;
+
+  try{
+   const key="mif-aptalygy-v1";
+   const saved=JSON.parse(localStorage.getItem(key))||{};
+
+   const fresh={
+    names:Array.isArray(saved.names)&&saved.names.length===3
+     ?saved.names
+     :["1-топ","2-топ","3-топ"],
+    scores:[0,0,0],
+    seconds:[20,30,45,60].includes(saved.seconds)
+     ?saved.seconds:30,
+    sound:typeof saved.sound==="boolean"?saved.sound:true,
+    finished:false
+   };
+
+   localStorage.setItem(key,JSON.stringify(fresh));
+   localStorage.removeItem("mif-aptalygy-round1-v1");
+   localStorage.removeItem("mif-team-draw-v1");
+
+   location.href="teams.html";
+  }catch{
+   alert(
+    "Нәтижелерді тазарту мүмкін болмады. "+
+    "Браузердегі сақтау рұқсатын тексеріңіз."
+   );
+  }
+ };
+})();
+</script>
 </body>
 </html>
