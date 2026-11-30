@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>МИФ аукционы · Финал</title>
+
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark}
+
+html{
+ min-height:100%;
+ background:#02091e;
+}
+
+body{
+ position:relative;
+ width:1600px;
+ height:900px;
+ margin:0;
+ color:white;
+ font-family:Arial,sans-serif;
+ transform-origin:top left;
+}
+
+button{font:inherit;cursor:pointer}
+button:disabled{cursor:default;opacity:.4}
+button:focus-visible{
+ outline:4px solid white;
+ outline-offset:4px;
+}
+
+.background{
+ position:absolute;
+ inset:0;
+ width:1600px;
+ height:900px;
+}
+
+.home{
+ position:absolute;
+ left:17px;
+ top:19px;
+ width:225px;
+ height:50px;
+ border:0;
+ border-radius:999px;
+ background:transparent;
+}
+
+.home:hover{background:#ffffff25}
+
+/* Суреттегі үлгі ұпайлардың үстіндегі нақты ұпайлар */
+.scores{
+ position:absolute;
+ left:295px;
+ top:145px;
+ width:895px;
+ height:31px;
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:74px;
+}
+
+.score{
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:8px;
+ padding:0 7px;
+ min-width:0;
+ border-radius:8px;
+ background:linear-gradient(#153c80,#061432);
+ color:#ffe6a0;
+ font-size:22px;
+ font-weight:bold;
+}
+
+.score.active{
+ box-shadow:0 0 17px #ffe39a;
+}
+
+.score-name{
+ max-width:170px;
+ white-space:nowrap;
+ overflow:hidden;
+ text-overflow:ellipsis;
+}
+
+.score-value{white-space:nowrap}
+
+/* Үш қатардағы 15 басылатын сандық */
+.chests{
+ position:absolute;
+ left:171px;
+ top:264px;
+ width:838px;
+ height:493px;
+ display:grid;
+ grid-template-columns:repeat(5,minmax(0,1fr));
+ grid-template-rows:repeat(3,minmax(0,1fr));
+ column-gap:10px;
+ row-gap:21px;
+}
+
+.chest{
+ position:relative;
+ border:0;
+ border-radius:20px;
+ background:transparent;
+}
+
+.chest:hover:not(:disabled){
+ background:#ffffff20;
+ box-shadow:inset 0 0 25px #ffe39a99,0 0 20px #ffd47177;
+}
+
+.chest.selected{
+ outline:4px solid #fff0aa;
+ outline-offset:-6px;
+ box-shadow:0 0 25px #ffdc6c;
+}
+
+.chest.used{
+ opacity:1;
+ background:#020a24bb;
+}
+
+.chest.used::after{
+ content:"✓";
+ position:absolute;
+ inset:0;
+ display:grid;
+ place-items:center;
+ color:#a0ffd3;
+ font-weight:bold;
+ font-size:65px;
+ text-shadow:0 4px 8px #000;
+}
+
+/* Динамікалық басқару панелі */
+.controls{
+ position:absolute;
+ left:1085px;
+ top:228px;
+ width:370px;
+ height:537px;
+ padding:0 8px;
+ border-radius:15px;
+ background:
+  radial-gradient(ellipse at top,#15397666,transparent 70%),
+  #04112e;
+}
+
+.turn{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ height:48px;
+ padding:0 12px;
+ border:2px solid #e6bd65;
+ border-radius:999px;
+ background:linear-gradient(#19478e,#061532);
+ color:#ffe6a2;
+ font-weight:bold;
+ font-size:24px;
+ overflow:hidden;
+ white-space:nowrap;
+ text-overflow:ellipsis;
+}
+
+.control-label{
+ margin:22px 0 18px;
+ text-align:center;
+ color:#ffe6a3;
+ font-weight:bold;
+ font-size:23px;
+}
+
+.bets{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:12px;
+}
+
+.bet{
+ min-height:74px;
+ border:2px solid #cba454;
+ border-radius:20px;
+ color:#ffe2a0;
+ font-size:39px;
+ font-weight:bold;
+ background:linear-gradient(#3e288c,#101c54);
+ box-shadow:inset 0 2px 4px #ffffff88,0 4px 0 #63431b;
+}
+
+.bet.active{
+ outline:3px solid #fff1ad;
+ box-shadow:0 0 25px #ffd45f99;
+}
+
+.btn{
+ padding:12px 18px;
+ min-height:48px;
+ border:2px solid #e9c773;
+ border-radius:15px;
+ background:linear-gradient(#2856a2,#081936);
+ color:white;
+ font-weight:bold;
+ box-shadow:inset 0 1px 3px #ffffff66,0 3px 0 #654117;
+}
+
+.gold{
+ color:#332009;
+ background:linear-gradient(#fff2ba,#ffc74c 70%,#e8a62d);
+}
+
+.green{background:linear-gradient(#229963,#0c4c34)}
+.red{background:linear-gradient(#b83753,#62192e)}
+.wide{width:100%}
+
+#confirm{
+ margin-top:26px;
+ min-height:58px;
+ font-size:20px;
+}
+
+.clock{
+ display:grid;
+ place-items:center;
+ width:116px;
+ height:116px;
+ margin:22px auto 14px;
+ border:5px solid #e3ba61;
+ border-radius:50%;
+ background:radial-gradient(circle,#164d8b,#04132f 70%);
+ box-shadow:0 0 22px #2fb8ff66,inset 0 0 15px #2bb4ff77;
+ color:#ffe5a4;
+ font-size:48px;
+ font-weight:bold;
+ font-variant-numeric:tabular-nums;
+}
+
+.rules{
+ padding:12px;
+ border:1px solid #d5ac55;
+ border-radius:13px;
+ background:#030c22;
+ text-align:center;
+ font-size:20px;
+ line-height:1.6;
+}
+
+.plus{color:#93ffb5}
+.minus{color:#ff9ba8}
+
+.status{
+ position:absolute;
+ left:472px;
+ top:837px;
+ width:660px;
+ margin:0;
+ padding:8px 16px;
+ background:#071637;
+ color:#ffe4a0;
+ text-align:center;
+ font-size:17px;
+ border-radius:999px;
+}
+
+.warning{
+ position:absolute;
+ left:300px;
+ top:8px;
+ width:1000px;
+ z-index:30;
+ color:#ffe39b;
+ background:#4c1830;
+ text-align:center;
+ line-height:1.5;
+}
+.warning:empty{display:none}
+
+/* Сұрақ пен қорытынды терезелері */
+.overlay{
+ position:fixed;
+ inset:0;
+ z-index:20;
+ display:grid;
+ place-items:center;
+ padding:30px;
+ background:#010719dc;
+ backdrop-filter:blur(8px);
+}
+
+.modal{
+ width:1120px;
+ max-height:830px;
+ overflow:auto;
+ padding:30px;
+ border:4px solid #edc66d;
+ border-radius:28px;
+ background:
+  radial-gradient(ellipse at top,#20458088,transparent 70%),
+  #06122d;
+ box-shadow:inset 0 0 0 2px #fff0ae55,0 0 70px #267aff55;
+}
+
+.modal-top{
+ display:flex;
+ justify-content:space-between;
+ gap:20px;
+ align-items:center;
+ color:#ffe29a;
+ font-size:23px;
+}
+
+.modal-clock{
+ min-width:115px;
+ padding:12px;
+ border:2px solid #e9bd62;
+ border-radius:17px;
+ text-align:center;
+ font-weight:bold;
+ font-size:34px;
+}
+
+.modal h2{
+ margin:25px 0;
+ color:#fff1d0;
+ font-size:34px;
+ line-height:1.5;
+}
+
+.modal p{
+ font-size:21px;
+ line-height:1.6;
+}
+
+.answer{
+ padding:20px;
+ border:1px solid #74e9ad;
+ border-radius:16px;
+ background:#113e32;
+ color:#d9ffeb;
+}
+
+.actions{
+ display:flex;
+ gap:16px;
+ margin-top:22px;
+}
+.actions button{
+ flex:1;
+ min-height:60px;
+ font-size:23px;
+}
+
+.feedback{
+ padding:18px;
+ border-radius:14px;
+ font-size:24px;
+ line-height:1.5;
+}
+.feedback.good{background:#104b35;color:#caffdf}
+.feedback.bad{background:#5d1d30;color:#ffdeea}
+
+.ranking-row{
+ display:flex;
+ justify-content:space-between;
+ gap:20px;
+ padding:19px;
+ margin:13px 0;
+ border:1px solid #caa552;
+ border-radius:15px;
+ background:#102750;
+ font-size:28px;
+}
+.ranking-row strong{color:#ffe4a0}
+
+.result-title{
+ text-align:center;
+ color:#ffe29c;
+ font-size:42px;
+}
+
+#showResults{
+ position:absolute;
+ left:1190px;
+ top:822px;
+ z-index:5;
+}
+
+@media(prefers-reduced-motion:reduce){
+ *{scroll-behavior:auto!important}
+}
+</style>
+</head>
+
+<body>
+
+<img id="background" class="background" src="auction-bg.png"
+ alt="МИФ аукционы — финал">
+
+<button id="home" class="home" aria-label="Басты бет"></button>
+
+<div id="scores" class="scores"></div>
+<div id="chests" class="chests"></div>
+
+<section class="controls">
+ <div id="turn" class="turn"></div>
+ <p class="control-label">ҰПАЙ ТАҢДАҢЫЗ</p>
+
+ <div id="bets" class="bets"></div>
+
+ <button id="confirm" class="btn gold wide">
+  ТАҢДАУДЫ БЕКІТУ
+ </button>
+
+ <div class="clock">45</div>
+
+ <div class="rules">
+  <div id="plus" class="plus"></div>
+  <div id="minus" class="minus"></div>
+ </div>
+</section>
+
+<p id="status" class="status"></p>
+<p id="warning" class="warning" role="status"></p>
+
+<button id="showResults" class="btn gold" hidden>
+ 🏆 ҚОРЫТЫНДЫ
+</button>
+
+<section id="questionOverlay" class="overlay" hidden>
+ <div class="modal" role="dialog" aria-modal="true"
+      aria-labelledby="questionText">
+
+  <div class="modal-top">
+   <span id="questionMeta"></span>
+   <span id="timer" class="modal-clock" role="timer"></span>
+  </div>
+
+  <h2 id="questionText"></h2>
+
+  <p id="questionNote"></p>
+
+  <button id="reveal" class="btn gold">
+   ЖАУАБЫН КӨРСЕТУ
+  </button>
+
+  <p id="answer" class="answer" hidden></p>
+
+  <div id="grading" class="actions" hidden>
+   <button id="correct" class="btn green">✓ ДҰРЫС</button>
+   <button id="wrong" class="btn red">✕ ҚАТЕ</button>
+  </div>
+
+  <p id="feedback" class="feedback" role="status" hidden></p>
+
+  <button id="next" class="btn gold wide" hidden>
+   КЕЛЕСІ ТОП →
+  </button>
+ </div>
+</section>
+
+<section id="resultOverlay" class="overlay" hidden>
+ <div class="modal" role="dialog" aria-modal="true"
+      aria-labelledby="resultTitle">
+
+  <h2 id="resultTitle" class="result-title">
+   🏆 САЙЫС ҚОРЫТЫНДЫСЫ
+  </h2>
+
+  <p id="winnerText"></p>
+  <div id="ranking"></div>
+
+  <div class="actions">
+   <button id="closeResults" class="btn">Артқа</button>
+   <button id="resultHome" class="btn gold">Басты бет</button>
+  </div>
+ </div>
+</section>
+
+<script>
+"use strict";
+
+const KEY="mif-aptalygy-v1";
+const $=id=>document.getElementById(id);
+
+/* Бес математика, бес физика, бес информатика сұрағы */
+const questions=[
+ [
+  "Математика",
+  "Шеңбер бойында бес нүкте белгіленген. Оларды үш түспен бояды. Бір түсті кемінде екі нүкте болатынына кепілдік бар ма?",
+  "Иә. Үш түске бес нүктені бөлгенде кемінде бір түс қайталанады. Егер әр түстен ең көбі бір нүкте болса, барлығы үш нүкте ғана болар еді."
+ ],
+ [
+  "Математика",
+  "Үш санның қосындысы тақ. Осы үш санның бәрі жұп болуы мүмкін бе? Сандар бүтін.",
+  "Жоқ. Үш жұп бүтін санның қосындысы жұп болады."
+ ],
+ [
+  "Математика",
+  "Санның соңына нөл тіркелді. Оның мәні міндетті түрде он есе өсе ме?",
+  "Міндетті емес. Бұл ереже ондық жазудағы бүтін санға нөлді бірліктер разрядынан кейін тіркегенде қолданылады. Мысалы, 2,5 санының соңына нөл жазсақ, 2,50 болады — мәні өзгермейді."
+ ],
+ [
+  "Математика",
+  "Бір қатарда тоғыз орындық тұр. Екі адам қатардың екі шетінен бір-бір орындыққа отырды. Екеуінің арасында міндетті түрде жеті бос орындық бар ма?",
+  "Жоқ. Қалған орындықтарда басқа адамдар отырған болуы мүмкін. Араларында жеті орындық бар, бірақ олардың бос екені шартта айтылмаған."
+ ],
+ [
+  "Математика",
+  "Екі әртүрлі оң санның көбейтіндісі олардың әрқайсысынан да кіші болуы мүмкін бе?",
+  "Иә. Екі сан да нөлден үлкен, бірден кіші болса, мүмкін. Мысалы, 0,5 пен 0,2-нің көбейтіндісі 0,1 болады."
+ ],
+
+ [
+  "Физика",
+  "Бір бөлмеде тұрған бос шыны стақан мен суы бар стақанның температуралары бірдей. Сыртынан қарап, қайсысында жылулық энергия көбірек екенін тек температура арқылы анықтауға бола ма?",
+  "Жоқ. Температураның бірдей болуы ішкі энергиялардың тең екенін білдірмейді. Ішкі энергия заттың мөлшеріне, құрамына және күйіне де байланысты."
+ ],
+ [
+  "Физика",
+  "Екі бірдей шардың біреуі ауамен, екіншісі гелиймен толтырылған. Гелийлі шар неге жоғары көтерілуі мүмкін?",
+  "Гелийдің тығыздығы ауадан аз. Ығыстырылған ауаның көтеруші күші шар қабығы мен ішіндегі гелийдің жалпы салмағынан артық болса, шар көтеріледі."
+ ],
+ [
+  "Физика",
+  "Терезесі жабық, бірқалыпты түзу жүріп келе жатқан пойызда тік жоғары секірген адам неге пойыздың артқы жағына түсіп қалмайды?",
+  "Адам секіргенге дейін пойызбен бірге көлденең қозғалып келеді. Секіргенде сол қозғалысын сақтайды."
+ ],
+ [
+  "Физика",
+  "Бір магнит екі темір шегені тартып тұр. Магнитке жақын шеге екінші шегені де ұстап қалуы мүмкін бе?",
+  "Иә. Магнит өрісінде бірінші темір шеге магниттеліп, екінші шегені тарта алады."
+ ],
+ [
+  "Физика",
+  "Бірдей температурадағы су мен су буының күйі әртүрлі болуы мүмкін бе?",
+  "Иә. Мысалы, қалыпты атмосфералық қысымда қайнау кезінде су мен су буы шамамен 100°C температурада қатар бола алады."
+ ],
+
+ [
+  "Информатика",
+  "Құпиясөзде тек цифрлар бар. Оның ұзын болуы қауіпсіздігіне толық кепілдік бере ме?",
+  "Жоқ. Ұзындықтың өзі толық кепілдік емес. Мысалы, ұзын болса да қайталанатын не көпшілікке белгілі тізбек оңай болжануы мүмкін."
+ ],
+ [
+  "Информатика",
+  "Сурет файлының атауын photo.jpg орнына photo.mp3 деп өзгерттік. Ол дыбыс файлына айнала ма?",
+  "Жоқ. Атауындағы кеңейтімді өзгерту файлдың ішкі мазмұнын дыбысқа айналдырмайды."
+ ],
+ [
+  "Информатика",
+  "Бағдарламаға енгізілген дерек дұрыс, бірақ нәтиже қате. Қате міндетті түрде компьютердің құрылғысында ма?",
+  "Жоқ. Бағдарламаның алгоритмінде немесе оны іске асыруында қате болуы мүмкін."
+ ],
+ [
+  "Информатика",
+  "Электрондық хаттағы жіберушінің аты танысыңның атымен бірдей. Осы белгі хатқа толық сенуге жеткілікті ме?",
+  "Жоқ. Көрсетілетін атты басқа адам да қолдана алады. Жіберушінің нақты мекенжайын, хаттың мазмұнын және күмәнді сілтемелерді тексеру керек."
+ ],
+ [
+  "Информатика",
+  "Робот «солға бұрыл, бір қадам жүр» командасын төрт рет қайталады. Ол бастапқы орнына оралуы үшін қандай шарт қажет?",
+  "Әр бұрылыс 90° болып, төрт қадамның ұзындығы бірдей болуы және қозғалысқа кедергі болмауы керек. Сонда робот шаршы бойымен жүріп, бастапқы орнына және бағытына оралады."
+ ]
+];
+
+let game={};
+let state;
+let memoryOnly=false;
+let imageMissing=false;
+let selected=null;
+let selectedBet=null;
+
+function fresh(){
+ return {
+  turn:0,
+  used:[],
+  current:null,
+  phase:"choose",
+  bet:0,
+  safe:false,
+  deadline:0,
+  remaining:45,
+  delta:0,
+  lastCorrect:null
+ };
+}
+
+function valid(s){
+ return s&&
+  Number.isInteger(s.turn)&&s.turn>=0&&s.turn<=15&&
+  Array.isArray(s.used)&&
+  s.used.every(n=>Number.isInteger(n)&&n>=0&&n<15)&&
+  new Set(s.used).size===s.used.length&&
+  ["choose","open","revealed","graded","finished"].includes(s.phase)&&
+  (s.current===null||
+   Number.isInteger(s.current)&&s.current>=0&&s.current<15)&&
+  Number.isFinite(s.deadline)&&
+  Number.isFinite(s.remaining)&&
+  [0,10,20,30].includes(s.bet)&&
+  (["choose","finished"].includes(s.phase)||s.current!==null);
+}
+
+function load(){
+ if(memoryOnly)return;
+
+ try{
+  const stored=JSON.parse(localStorage.getItem(KEY));
+  game=stored&&typeof stored==="object"?stored:{};
+ }catch{
+  memoryOnly=true;
+ }
+
+ game.names=Array.isArray(game.names)&&game.names.length===3
+  ?game.names.map((name,index)=>
+    typeof name==="string"&&name.trim()
+     ?name.slice(0,30):(index+1)+"-топ")
+  :["1-топ","2-топ","3-топ"];
+
+ game.scores=Array.isArray(game.scores)&&game.scores.length===3
+  ?game.scores.map(n=>Number.isFinite(n)&&n>=0?n:0)
+  :[0,0,0];
+
+ state=valid(game.auctionV1)?game.auctionV1:fresh();
+ game.auctionV1=state;
+}
+
+function warning(){
+ $("warning").textContent=[
+  imageMissing?"auction-bg.png суреті табылмады. Файл атауын тексеріңіз.":"",
+  memoryOnly?"Сақтау қолжетімсіз. Бетті жаңартпаңыз.":""
+ ].filter(Boolean).join(" ");
+}
+
+function save(){
+ game.auctionV1=state;
+
+ try{
+  localStorage.setItem(KEY,JSON.stringify(game));
+ }catch{
+  memoryOnly=true;
+ }
+
+ warning();
+}
+
+function remaining(){
+ return Math.max(
+  0,
+  Math.ceil((state.deadline-Date.now())/1000)
+ );
+}
+
+function activeTeam(){
+ return state.turn%3;
+}
+
+function render(){
+ const finished=state.phase==="finished";
+ const choosing=state.phase==="choose";
+ const team=activeTeam();
+ const score=game.scores[team];
+
+ $("scores").replaceChildren();
+
+ game.names.forEach((name,index)=>{
+  const card=document.createElement("div");
+  card.className="score"+
+   (!finished&&index===team?" active":"");
+
+  const label=document.createElement("span");
+  label.className="score-name";
+  label.textContent=name;
+  label.title=name;
+
+  const value=document.createElement("span");
+  value.className="score-value";
+  value.textContent=game.scores[index];
+
+  card.append(label,value);
+  $("scores").append(card);
+ });
+
+ $("chests").replaceChildren();
+
+ questions.forEach((question,index)=>{
+  const used=state.used.includes(index);
+  const button=document.createElement("button");
+
+  button.className="chest"+
+   (used?" used":"")+
+   (selected===index?" selected":"");
+
+  button.setAttribute(
+   "aria-label",
+   (index+1)+"-сандық. "+question[0]+
+   (used?". Ойналған":"")
+  );
+
+  button.disabled=used||!choosing;
+
+  button.onclick=()=>{
+   selected=index;
+   render();
+  };
+
+  $("chests").append(button);
+ });
+
+ $("turn").textContent=finished
+  ?"САЙЫС АЯҚТАЛДЫ"
+  :"КЕЗЕК: "+game.names[team];
+
+ $("bets").replaceChildren();
+
+ const safe=score<10;
+ const choices=safe?[0]:[10,20,30];
+
+ if(
+  selectedBet!==null&&
+  (!choices.includes(selectedBet)||selectedBet>score)
+ ){
+  selectedBet=null;
+ }
+
+ choices.forEach(value=>{
+  const button=document.createElement("button");
+
+  button.className="bet"+
+   (selectedBet===value?" active":"");
+
+  button.textContent=value===0?"0":value;
+  button.disabled=!choosing||(value>score);
+
+  if(value===0){
+   button.title="Тәуекелсіз сұрақ: дұрыс +10, қате 0";
+  }
+
+  button.onclick=()=>{
+   selectedBet=value;
+   render();
+  };
+
+  $("bets").append(button);
+ });
+
+ const gain=selectedBet===0
+  ?10:(selectedBet??20);
+
+ const loss=selectedBet===0
+  ?0:(selectedBet??20);
+
+ $("plus").textContent="ДҰРЫС: +"+gain+" ҰПАЙ";
+ $("minus").textContent="ҚАТЕ: −"+loss+" ҰПАЙ";
+
+ $("confirm").disabled=
+  !choosing||selected===null||selectedBet===null;
+
+ $("confirm").textContent=safe
+  ?"ТӘУЕКЕЛСІЗ ОЙНАУ"
+  :"ТАҢДАУДЫ БЕКІТУ";
+
+ const played=state.used.length;
+
+ $("status").textContent=finished
+  ?"15 САНДЫҚ АШЫЛДЫ · ҚОРЫТЫНДЫ ДАЙЫН"
+  :safe
+   ?"ҰПАЙ 10-НАН АЗ: ДҰРЫС +10, ҚАТЕ 0 · "+played+"/15"
+   :"САНДЫҚТЫ ТАҢДАП, ҰПАЙ ТІГІҢІЗ · "+played+"/15";
+
+ $("showResults").hidden=!finished;
+
+ const questionVisible=
+  ["open","revealed","graded"].includes(state.phase);
+
+ $("questionOverlay").hidden=!questionVisible;
+
+ if(questionVisible){
+  const question=questions[state.current];
+
+  $("questionMeta").textContent=
+   game.names[team]+" · "+
+   (state.current+1)+"-сандық · "+question[0]+
+   (state.safe?" · Тәуекелсіз":"+". Тігілген ұпай: "+state.bet);
+
+  $("questionText").textContent=question[1];
+  $("answer").textContent=question[2];
+
+  const seconds=state.phase==="open"
+   ?remaining():state.remaining;
+
+  $("timer").textContent=seconds+" сек";
+
+  $("questionNote").textContent=
+   state.phase==="open"
+    ?"Топ жауабын айтсын. Жауап айтылғанда жүргізуші «Жауабын көрсету» батырмасын басады."
+    :state.phase==="revealed"
+     ?"Жүргізуші топтың ауызша жауабын салыстырып бағалайды."
+     :"Сұрақ бағаланды. Ұпай екінші рет берілмейді.";
+
+  $("reveal").hidden=state.phase!=="open";
+  $("answer").hidden=state.phase==="open";
+  $("grading").hidden=state.phase!=="revealed";
+  $("feedback").hidden=state.phase!=="graded";
+  $("next").hidden=state.phase!=="graded";
+
+  if(state.phase==="graded"){
+   $("feedback").className=
+    "feedback "+(state.lastCorrect?"good":"bad");
+
+   $("feedback").textContent=
+    (state.lastCorrect?"ДҰРЫС! ":"ҚАТЕ. ")+
+    (state.delta>0?"+":"")+state.delta+" ұпай.";
+
+   $("next").textContent=state.used.length===15
+    ?"ЖЕҢІМПАЗДЫ КӨРУ 🏆"
+    :"КЕЛЕСІ ТОП →";
+  }
+ }
+
+ warning();
+}
+
+function grade(correct,expired=false){
+ load();
+
+ if(
+  state.phase!=="revealed"&&
+  !(expired&&state.phase==="open")
+ )return;
+
+ const team=activeTeam();
+
+ state.delta=correct
+  ?(state.safe?10:state.bet)
+  :(state.safe?0:-state.bet);
+
+ game.scores[team]=Math.max(
+  0,
+  game.scores[team]+state.delta
+ );
+
+ state.lastCorrect=correct;
+ state.phase="graded";
+
+ if(expired)state.remaining=0;
+
+ if(!state.used.includes(state.current)){
+  state.used.push(state.current);
+ }
+
+ save();
+ render();
+}
+
+$("confirm").onclick=()=>{
+ load();
+
+ if(state.phase!=="choose"){
+  render();
+  return;
+ }
+
+ if(
+  selected===null||
+  state.used.includes(selected)||
+  selectedBet===null
+ ){
+  render();
+  return;
+ }
+
+ const score=game.scores[activeTeam()];
+ const safe=score<10;
+
+ if(
+  safe&&selectedBet!==0||
+  !safe&&![10,20,30].includes(selectedBet)||
+  selectedBet>score
+ ){
+  selectedBet=null;
+  render();
+  return;
+ }
+
+ state.current=selected;
+ state.safe=safe;
+ state.bet=selectedBet;
+ state.remaining=45;
+ state.deadline=Date.now()+45000;
+ state.phase="open";
+ state.delta=0;
+
+ game.finished=false;
+
+ save();
+ render();
+};
+
+$("reveal").onclick=()=>{
+ load();
+
+ if(state.phase!=="open"){
+  render();
+  return;
+ }
+
+ const seconds=remaining();
+
+ if(seconds===0){
+  grade(false,true);
+  return;
+ }
+
+ state.remaining=seconds;
+ state.phase="revealed";
+ save();
+ render();
+};
+
+$("correct").onclick=()=>grade(true);
+$("wrong").onclick=()=>grade(false);
+
+$("next").onclick=()=>{
+ load();
+
+ if(state.phase!=="graded"){
+  render();
+  return;
+ }
+
+ if(state.used.length===15){
+  state.phase="finished";
+  state.turn=15;
+  game.finished=true;
+  save();
+  render();
+  showResults();
+  return;
+ }
+
+ state.turn++;
+ state.current=null;
+ state.phase="choose";
+ state.bet=0;
+ state.deadline=0;
+ state.remaining=45;
+
+ selected=null;
+ selectedBet=null;
+
+ save();
+ render();
+};
+
+function showResults(){
+ load();
+
+ if(state.phase!=="finished")return;
+
+ const maximum=Math.max(...game.scores);
+
+ const winners=game.names.filter(
+  (name,index)=>game.scores[index]===maximum
+ );
+
+ $("winnerText").textContent=
+  "🏆 "+winners.join(", ")+
+  (winners.length===1?" — сайыс жеңімпазы!":" — ортақ жеңімпаздар!");
+
+ const ranking=game.names.map((name,index)=>({
+  name,
+  score:game.scores[index]
+ })).sort((a,b)=>b.score-a.score);
+
+ $("ranking").replaceChildren();
+
+ ranking.forEach((team,index)=>{
+  const row=document.createElement("div");
+  row.className="ranking-row";
+
+  const name=document.createElement("span");
+
+  const place=ranking.findIndex(
+   item=>item.score===team.score
+  )+1;
+
+  name.textContent=place+"-орын · "+team.name;
+
+  const score=document.createElement("strong");
+  score.textContent=team.score+" ұпай";
+
+  row.append(name,score);
+  $("ranking").append(row);
+ });
+
+ $("resultOverlay").hidden=false;
+ $("closeResults").focus();
+}
+
+$("showResults").onclick=showResults;
+
+$("closeResults").onclick=()=>{
+ $("resultOverlay").hidden=true;
+ $("showResults").focus();
+};
+
+$("home").onclick=()=>location.href="index.html";
+$("resultHome").onclick=()=>location.href="index.html";
+
+$("background").addEventListener("error",()=>{
+ imageMissing=true;
+ warning();
+});
+
+/* Уақыт аяқталса — қате жауап ретінде бағаланады */
+setInterval(()=>{
+ if(state.phase!=="open")return;
+
+ const seconds=remaining();
+ $("timer").textContent=seconds+" сек";
+
+ if(seconds===0){
+  grade(false,true);
+ }
+},250);
+
+window.addEventListener("storage",event=>{
+ if(event.key!==KEY||memoryOnly)return;
+ load();
+ render();
+});
+
+/* Экранға толық сыйдыру */
+function fitScreen(){
+ const scale=Math.min(
+  window.innerWidth/1600,
+  window.innerHeight/900
+ );
+
+ document.body.style.transform="scale("+scale+")";
+
+ document.body.style.marginLeft=
+  Math.max(0,(window.innerWidth-1600*scale)/2)+"px";
+
+ document.body.style.marginTop=
+  Math.max(0,(window.innerHeight-900*scale)/2)+"px";
+}
+
+window.addEventListener("resize",fitScreen);
+
+load();
+fitScreen();
+
+if(state.phase==="open"&&remaining()===0){
+ grade(false,true);
+}else{
+ render();
+}
+</script>
+</body>
+</html>
