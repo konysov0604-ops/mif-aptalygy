@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>МИФ апталығы</title>
+<style>
+:root{
+  color-scheme:dark;
+  --gold:#ffd56a;
+  --blue:#102c78;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100svh;
+  background:#02091f;
+  color:#fff;
+  font-family:Arial,sans-serif;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible{
+  outline:4px solid #fff;
+  outline-offset:4px;
+}
+[hidden]{display:none!important}
+.home{
+  min-height:100svh;
+  display:grid;
+  place-items:center;
+}
+.scene{
+  position:relative;
+  width:min(100vw,177.7778svh);
+  aspect-ratio:16/9;
+}
+.cover{
+  display:block;
+  width:100%;
+  height:100%;
+}
+.hotspot{
+  position:absolute;
+  padding:0;
+  border:0;
+  border-radius:999px;
+  background:transparent;
+  transition:background .2s,box-shadow .2s;
+}
+.hotspot:hover{
+  background:#fff2;
+  box-shadow:0 0 24px #ffd76b88;
+}
+.start{left:29.4%;top:67%;width:41%;height:16%}
+.rules{left:15.7%;top:84.2%;width:16.2%;height:13%}
+.ranking{left:34%;top:84.2%;width:15%;height:13%}
+.settings{left:51%;top:84.2%;width:15%;height:13%}
+.winners{left:68.2%;top:84.2%;width:16%;height:13%}
+.image-error{
+  position:absolute;
+  top:15%;
+  left:10%;
+  right:10%;
+  padding:24px;
+  background:#081839;
+  border:1px solid var(--gold);
+  border-radius:20px;
+  text-align:center;
+}
+dialog{
+  width:min(620px,94vw);
+  max-height:90svh;
+  padding:0;
+  border:2px solid var(--gold);
+  border-radius:24px;
+  background:linear-gradient(145deg,#142963,#060e28);
+  color:#fff;
+  box-shadow:0 0 70px #287cff55;
+}
+dialog::backdrop{
+  background:#000b;
+  backdrop-filter:blur(7px);
+}
+.modal-body{padding:28px}
+.modal-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-bottom:24px;
+}
+h1,h2,h3,p{margin-top:0}
+h2{color:var(--gold);margin-bottom:0}
+.close{
+  width:42px;
+  height:42px;
+  flex-shrink:0;
+  border:1px solid #ffffff44;
+  border-radius:50%;
+  background:#ffffff12;
+  color:#fff;
+  font-size:26px;
+}
+label{
+  display:block;
+  margin:18px 0 8px;
+  color:#dce7ff;
+}
+input,select{
+  width:100%;
+  padding:13px 15px;
+  border:1px solid #7fa6ff77;
+  border-radius:12px;
+  background:#040d29;
+  color:#fff;
+}
+input:focus,select:focus{
+  outline:2px solid var(--gold);
+}
+.gold,.secondary{
+  min-height:48px;
+  padding:12px 22px;
+  border-radius:14px;
+  font-weight:bold;
+}
+.gold{
+  border:1px solid #fff1ae;
+  background:linear-gradient(#fff0aa,#ffbd27);
+  color:#261500;
+}
+.secondary{
+  border:1px solid #8bacff88;
+  background:#153574;
+  color:#fff;
+}
+.wide{width:100%;margin-top:24px}
+.note{color:#c0cfee;line-height:1.6}
+.rule-list{padding-left:24px;line-height:1.7}
+.rule-list li{margin-bottom:10px}
+.score-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:18px;
+  margin-top:12px;
+  border:1px solid #6d99ff66;
+  border-radius:14px;
+  background:#ffffff08;
+}
+.team-name{overflow-wrap:anywhere}
+.points{color:var(--gold);white-space:nowrap}
+.stages{
+  min-height:100svh;
+  padding:32px max(20px,5vw);
+  background:
+    radial-gradient(ellipse at top,#233e98 0%,transparent 60%),
+    #030b23;
+}
+.toolbar{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:35px;
+}
+.stage-title{text-align:center}
+.stage-title h1{
+  color:var(--gold);
+  font-size:clamp(30px,5vw,58px);
+  margin-bottom:12px;
+}
+.scoreboard{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+  max-width:1050px;
+  margin:30px auto;
+}
+.score-card{
+  padding:18px 12px;
+  text-align:center;
+  border:1px solid #728fff;
+  border-radius:18px;
+  background:#102961;
+}
+.score-card:nth-child(2){border-color:#bd87ff}
+.score-card:nth-child(3){border-color:#57e7df}
+.score-card strong{
+  display:block;
+  margin-top:10px;
+  font-size:30px;
+  color:var(--gold);
+}
+.stage-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:22px;
+  max-width:1050px;
+  margin:auto;
+}
+.stage-card{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  min-height:210px;
+  padding:24px;
+  border:2px solid #e9bd59;
+  border-radius:24px;
+  background:linear-gradient(135deg,#163e88,#101837);
+  color:#fff;
+  box-shadow:0 12px 35px #0005;
+  transition:transform .2s,box-shadow .2s;
+}
+.stage-card:hover{
+  transform:translateY(-4px);
+  box-shadow:0 0 30px #447cff66;
+}
+.stage-card:nth-child(2){background:linear-gradient(135deg,#582982,#151336)}
+.stage-card:nth-child(3){background:linear-gradient(135deg,#08636a,#0a2039)}
+.stage-card:nth-child(4){background:linear-gradient(135deg,#794611,#22152a)}
+.stage-card .icon{font-size:40px}
+.stage-card strong{font-size:24px}
+.stage-card small{color:#d5e4ff;font-size:15px}
+.save-status{
+  min-height:22px;
+  margin-top:12px;
+  color:#ffe4a1;
+}
+@media(max-width:600px){
+  .modal-body{padding:20px}
+  .stage-grid{grid-template-columns:1fr}
+  .stage-card{min-height:170px}
+  .scoreboard{gap:7px}
+  .score-card{padding:14px 6px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<main id="home" class="home">
+  <div class="scene">
+    <img
+      class="cover"
+      src="menu.jpg"
+      alt="МИФ апталығы. Білім — жеңіске бастар жол!"
+      id="cover"
+    >
+
+    <p id="imageError" class="image-error" hidden>
+      Сурет табылмады. menu.jpg файлын index.html
+      орналасқан бумаға жүктеңіз.
+    </p>
+
+    <button class="hotspot start"
+      aria-label="Ойын бастау"
+      data-action="start"></button>
+
+    <button class="hotspot rules"
+      aria-label="Ойын ережесі"
+      data-action="rules"></button>
+
+    <button class="hotspot ranking"
+      aria-label="Рейтинг"
+      data-action="ranking"></button>
+
+    <button class="hotspot settings"
+      aria-label="Баптаулар"
+      data-action="settings"></button>
+
+    <button class="hotspot winners"
+      aria-label="Жеңімпаздар"
+      data-action="winners"></button>
+  </div>
+</main>
+
+<section id="stages" class="stages" hidden>
+  <div class="toolbar">
+    <button class="secondary" id="backHome">← Басты бет</button>
+    <button class="secondary" id="stageSettings">⚙ Баптаулар</button>
+  </div>
+
+  <div class="stage-title">
+    <h1>МИФ АПТАЛЫҒЫ</h1>
+    <p class="note">4 кезең · 60 сұрақ · 3 топ</p>
+  </div>
+
+  <div class="scoreboard" id="scoreboard"></div>
+
+  <div class="stage-grid">
+    <button class="stage-card" data-stage="0">
+      <span class="icon" aria-hidden="true">⚡</span>
+      <small>1-КЕЗЕҢ</small>
+      <strong>Логика алаңы</strong>
+      <small>15 сұрақ · Жауап нұсқаларын таңдау</small>
+    </button>
+
+    <button class="stage-card" data-stage="1">
+      <span class="icon" aria-hidden="true">🔎</span>
+      <small>2-КЕЗЕҢ</small>
+      <strong>Көр де, ойлан!</strong>
+      <small>15 сұрақ · Суреттер мен заңдылықтар</small>
+    </button>
+
+    <button class="stage-card" data-stage="2">
+      <span class="icon" aria-hidden="true">💡</span>
+      <small>3-КЕЗЕҢ</small>
+      <strong>Неліктен?</strong>
+      <small>15 сұрақ · Себебін түсіндіру</small>
+    </button>
+
+    <button class="stage-card" data-stage="3">
+      <span class="icon" aria-hidden="true">🎁</span>
+      <small>4-КЕЗЕҢ</small>
+      <strong>Құпия сандық</strong>
+      <small>15 сұрақ · Финалдық таңдау</small>
+    </button>
+  </div>
+
+  <p class="note" style="text-align:center;margin-top:28px">
+    Кезеңдердің сұрақтары келесі қадамда қосылады.
+  </p>
+</section>
+
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="modal-body">
+    <div class="modal-head">
+      <h2 id="modalTitle"></h2>
+      <button class="close" id="closeModal"
+        aria-label="Терезені жабу">×</button>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+
+const STORAGE_KEY = "mif-aptalygy-v1";
+const defaults = {
+  names: ["1-топ", "2-топ", "3-топ"],
+  scores: [0, 0, 0],
+  seconds: 30,
+  sound: true,
+  finished: false
+};
+
+let state = {
+  ...defaults,
+  names: [...defaults.names],
+  scores: [...defaults.scores]
+};
+
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+
+  if (saved && typeof saved === "object") {
+    if (
+      Array.isArray(saved.names) &&
+      saved.names.length === 3 &&
+      saved.names.every(n => typeof n === "string" && n.trim())
+    ) {
+      state.names = saved.names.map(n => n.trim().slice(0, 30));
+    }
+
+    if (
+      Array.isArray(saved.scores) &&
+      saved.scores.length === 3 &&
+      saved.scores.every(n => Number.isFinite(n) && n >= 0)
+    ) {
+      state.scores = saved.scores;
+    }
+
+    if ([20, 30, 45, 60].includes(saved.seconds)) {
+      state.seconds = saved.seconds;
+    }
+
+    if (typeof saved.sound === "boolean") state.sound = saved.sound;
+    if (typeof saved.finished === "boolean") state.finished = saved.finished;
+  }
+} catch {
+  // Сақтау қолжетімсіз болса, бет бастапқы баптаулармен ашылады.
+}
+
+const modal = document.getElementById("modal");
+const title = document.getElementById("modalTitle");
+const content = document.getElementById("modalContent");
+
+function persist() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function openModal(heading) {
+  title.textContent = heading;
+  content.replaceChildren();
+  if (!modal.open) modal.showModal();
+}
+
+function paragraph(text, className = "note") {
+  const p = document.createElement("p");
+  p.className = className;
+  p.textContent = text;
+  return p;
+}
+
+function scoreRows() {
+  const rows = state.names.map((name, index) => ({
+    name,
+    score: state.scores[index],
+    index
+  })).sort((a, b) => b.score - a.score);
+
+  rows.forEach((team, index) => {
+    const row = document.createElement("div");
+    row.className = "score-row";
+
+    const name = document.createElement("strong");
+    name.className = "team-name";
+    name.textContent = team.name;
+
+    const points = document.createElement("strong");
+    points.className = "points";
+    points.textContent = team.score + " ұпай";
+
+    row.append(name, points);
+    content.append(row);
+  });
+}
+
+function renderScoreboard() {
+  const board = document.getElementById("scoreboard");
+  board.replaceChildren();
+
+  state.names.forEach((name, index) => {
+    const card = document.createElement("div");
+    card.className = "score-card";
+
+    const label = document.createElement("span");
+    label.className = "team-name";
+    label.textContent = name;
+
+    const score = document.createElement("strong");
+    score.textContent = state.scores[index];
+
+    card.append(label, score);
+    board.append(card);
+  });
+}
+
+function showStages() {
+  modal.close();
+  document.getElementById("home").hidden = true;
+  document.getElementById("stages").hidden = false;
+  renderScoreboard();
+  window.scrollTo(0, 0);
+}
+
+function showSettings(starting = false) {
+  openModal(starting ? "Топтарды дайындайық!" : "Баптаулар");
+
+  const form = document.createElement("form");
+
+  state.names.forEach((name, index) => {
+    const label = document.createElement("label");
+    label.htmlFor = "team" + index;
+    label.textContent = (index + 1) + "-топтың атауы";
+
+    const input = document.createElement("input");
+    input.id = "team" + index;
+    input.name = "team" + index;
+    input.value = name;
+    input.maxLength = 30;
+    input.required = true;
+    input.autocomplete = "off";
+
+    form.append(label, input);
+  });
+
+  const timeLabel = document.createElement("label");
+  timeLabel.htmlFor = "seconds";
+  timeLabel.textContent = "Сұраққа берілетін уақыт";
+
+  const timeSelect = document.createElement("select");
+  timeSelect.id = "seconds";
+  timeSelect.name = "seconds";
+
+  [20, 30, 45, 60].forEach(seconds => {
+    const option = document.createElement("option");
+    option.value = seconds;
+    option.textContent = seconds + " секунд";
+    option.selected = seconds === state.seconds;
+    timeSelect.append(option);
+  });
+
+  const soundLabel = document.createElement("label");
+  soundLabel.htmlFor = "sound";
+  soundLabel.textContent = "Батырма дыбысы";
+
+  const soundSelect = document.createElement("select");
+  soundSelect.id = "sound";
+  soundSelect.name = "sound";
+
+  [["on", "Қосулы"], ["off", "Өшірулі"]].forEach(([value, text]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = text;
+    option.selected = (value === "on") === state.sound;
+    soundSelect.append(option);
+  });
+
+  const button = document.createElement("button");
+  button.className = "gold wide";
+  button.type = "submit";
+  button.textContent = starting ? "КЕЗЕҢДЕРГЕ ӨТУ →" : "САҚТАУ";
+
+  const status = document.createElement("p");
+  status.className = "save-status";
+  status.setAttribute("role", "status");
+
+  form.append(
+    timeLabel, timeSelect,
+    soundLabel, soundSelect,
+    paragraph("Уақыт баптауы сұрақтар қосылғанда қолданылады."),
+    button, status
+  );
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+
+    const inputs = [...form.querySelectorAll("input")];
+    const names = inputs.map(input => input.value.trim());
+
+    if (names.some(name => !name)) {
+      status.textContent = "Үш топтың да атауын енгізіңіз.";
+      return;
+    }
+
+    if (new Set(names.map(name => name.toLocaleLowerCase("kk"))).size < 3) {
+      status.textContent = "Топтардың атаулары әртүрлі болсын.";
+      return;
+    }
+
+    state.names = names;
+    state.seconds = Number(timeSelect.value);
+    state.sound = soundSelect.value === "on";
+
+    const saved = persist();
+    renderScoreboard();
+
+    if (starting) {
+      showStages();
+      if (!saved) {
+        openModal("Баптаулар");
+        content.append(paragraph(
+          "Ойынға өтуге болады. Браузер сақтауға рұқсат бермеді, " +
+          "сондықтан бетті жаңартқанда баптаулар жоғалуы мүмкін."
+        ));
+      }
+    } else {
+      status.textContent = saved
+        ? "Баптаулар сақталды ✓"
+        : "Осы бетке қолданылды. Браузерде сақтау қолжетімсіз.";
+    }
+  });
+
+  content.append(form);
+}
+
+function showRules() {
+  openModal("Ойын ережесі");
+
+  const list = document.createElement("ol");
+  list.className = "rule-list";
+
+  [
+    "Үш топ қатысады. Мұғалімдер мен 5–11-сынып оқушылары бірге ойнайды.",
+    "Сайыста төрт кезең бар. Әр кезеңде 15 сұрақ, барлығы 60 сұрақ.",
+    "Әр кезеңде математикадан, физикадан және информатикадан бес сұрақ бар.",
+    "1-кезең: дұрыс жауапқа 10 ұпай.",
+    "2-кезең: дұрыс жауап пен түсіндіруге 20 ұпай.",
+    "3-кезең: дұрыс жауапқа 10, түсіндіруге тағы 10 ұпай.",
+    "4-кезең: сұрақ күрделілігіне қарай 10, 20 немесе 30 ұпай.",
+    "Ашық сұрақтарды жүргізуші бағалайды.",
+    "Ең көп ұпай жинаған топ жеңеді. Ұпайлары тең болса, ортақ орын беріледі."
+  ].forEach(text => {
+    const item = document.createElement("li");
+    item.textContent = text;
+    list.append(item);
+  });
+
+  content.append(list);
+}
+
+function showRanking() {
+  openModal("Топтардың рейтингі");
+  content.append(paragraph("Үш топтың ағымдағы ұпайлары"));
+  scoreRows();
+}
+
+function showWinners() {
+  openModal("Жеңімпаздар");
+
+  if (!state.finished) {
+    content.append(paragraph(
+      "Сайыс әлі аяқталған жоқ. Жеңімпаздар ойын аяқталғаннан кейін анықталады."
+    ));
+  }
+
+  scoreRows();
+}
+
+const actions = {
+  start: () => showSettings(true),
+  rules: showRules,
+  ranking: showRanking,
+  settings: () => showSettings(false),
+  winners: showWinners
+};
+
+document.querySelectorAll("[data-action]").forEach(button => {
+  button.addEventListener("click", () => {
+    actions[button.dataset.action]();
+  });
+});
+
+document.getElementById("closeModal").addEventListener("click", () => {
+  modal.close();
+});
+
+document.getElementById("backHome").addEventListener("click", () => {
+  document.getElementById("stages").hidden = true;
+  document.getElementById("home").hidden = false;
+});
+
+document.getElementById("stageSettings").addEventListener("click", () => {
+  showSettings(false);
+});
+
+const stageNames = [
+  "Логика алаңы",
+  "Көр де, ойлан!",
+  "Неліктен?",
+  "Құпия сандық"
+];
+
+document.querySelectorAll("[data-stage]").forEach(button => {
+  button.addEventListener("click", () => {
+    const index = Number(button.dataset.stage);
+    openModal((index + 1) + "-кезең. " + stageNames[index]);
+    content.append(paragraph(
+      "Бұл кезеңнің 15 сұрағын келесі қадамда қосамыз."
+    ));
+  });
+});
+
+const cover = document.getElementById("cover");
+function showImageError() {
+  document.getElementById("imageError").hidden = false;
+}
+cover.addEventListener("error", showImageError);
+if (cover.complete && cover.naturalWidth === 0) showImageError();
+
+let audioContext;
+document.addEventListener("click", event => {
+  if (!state.sound || !event.target.closest("button")) return;
+
+  try {
+    const AudioEngine = window.AudioContext || window.webkitAudioContext;
+    if (!AudioEngine) return;
+
+    audioContext ||= new AudioEngine();
+    if (audioContext.state === "suspended") audioContext.resume();
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    const now = audioContext.currentTime;
+
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(650, now);
+    oscillator.frequency.exponentialRampToValueAtTime(950, now + 0.07);
+
+    gain.gain.setValueAtTime(0.035, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start(now);
+    oscillator.stop(now + 0.1);
+  } catch {
+    // Дыбыс қолжетімсіз болса да батырмалар жұмыс істейді.
+  }
+});
+
+renderScoreboard();
+</script>
+</body>
+</html>
