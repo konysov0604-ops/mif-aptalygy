@@ -146,6 +146,404 @@ h2{font-size:clamp(21px,2vw,29px);line-height:1.5}
  .cell{transition:background .2s,box-shadow .2s}
 }
 </style>
+ <style>
+/* Көк неонды арена */
+body{
+ background:
+  linear-gradient(180deg,#02072466,#020718cc),
+  url("round2-bg.png") center/cover fixed;
+ background-color:#020a25;
+}
+
+header{
+ max-width:1600px;
+ padding:20px 30px 16px;
+ background:linear-gradient(180deg,#030b27f5,#071637ed);
+ border-bottom:2px solid #dba843;
+ box-shadow:0 10px 45px #0008;
+}
+
+header h1{
+ display:inline-block;
+ margin:12px 0;
+ font-size:clamp(32px,4.8vw,68px);
+ font-weight:900;
+ letter-spacing:2px;
+ color:#ffdf85;
+ background:linear-gradient(
+  #fff7ce 0%,
+  #ffe99a 23%,
+  #c28525 46%,
+  #fff0a0 53%,
+  #ffca53 78%,
+  #b87816 100%
+ );
+ -webkit-background-clip:text;
+ background-clip:text;
+ -webkit-text-fill-color:transparent;
+ filter:drop-shadow(0 3px 0 #60370f)
+        drop-shadow(0 0 18px #2f8bff88);
+}
+
+.subtitle{
+ color:#e3edff;
+ font-size:clamp(11px,1.2vw,17px);
+ letter-spacing:1px;
+}
+
+.toolbar .btn,
+.btn{
+ border:2px solid #f4ce75;
+ border-radius:16px;
+ background:linear-gradient(
+  180deg,#3572db 0%,#12357f 35%,#061947 62%,#153e85 100%
+ );
+ box-shadow:
+  inset 0 2px 2px #ffffff77,
+  inset 0 -3px 3px #0008,
+  0 3px 0 #7b4a15,
+  0 5px 12px #0007;
+ font-weight:bold;
+ text-shadow:0 2px 2px #0008;
+ transition:transform .15s,filter .15s;
+}
+
+.btn:hover:not(:disabled),
+.key:hover:not(:disabled),
+.number:hover:not(:disabled){
+ filter:brightness(1.22);
+ transform:translateY(-2px);
+}
+
+.btn:active:not(:disabled),
+.key:active:not(:disabled),
+.number:active:not(:disabled){
+ transform:translateY(1px);
+}
+
+.gold{
+ color:#291800;
+ text-shadow:0 1px 0 #ffffff77;
+ background:linear-gradient(
+  #fff7cd,#ffe38a 25%,#ffbd28 58%,#f3a50d 75%,#ffe391
+ );
+ box-shadow:
+  inset 0 2px 3px #fff,
+  inset 0 -3px 4px #b56a12,
+  0 3px 0 #78430c,
+  0 0 20px #ffc94744;
+}
+
+/* Үш топтың көлемді таблосы */
+.scores{
+ max-width:1150px;
+ margin:14px auto 0;
+ gap:22px;
+}
+
+.team{
+ position:relative;
+ padding:13px 14px;
+ border:3px solid #dfad48;
+ border-radius:22px;
+ background:
+  linear-gradient(105deg,transparent 30%,#65a6ff22 48%,transparent 60%),
+  linear-gradient(#2251aa,#06183e 60%,#123b85);
+ box-shadow:
+  inset 0 0 0 2px #fff0ad88,
+  inset 0 0 22px #287dff55,
+  0 5px 0 #70420d,
+  0 9px 25px #0009;
+}
+
+.team > span{
+ color:#fff1c1;
+ font-size:clamp(14px,1.6vw,23px);
+ font-weight:bold;
+}
+
+.team strong{
+ color:#ffe399;
+ font-size:clamp(23px,2.4vw,36px);
+ text-shadow:0 2px 0 #6e4009;
+}
+
+.team.active{
+ border-color:#fff1aa;
+ box-shadow:
+  inset 0 0 0 2px #fff5c3,
+  inset 0 0 25px #358aff66,
+  0 5px 0 #95611b,
+  0 0 28px #ffd35c88;
+}
+
+.turn{
+ display:inline-block;
+ margin:19px 0 0;
+ padding:9px 25px;
+ border:1px solid #f6d078;
+ border-radius:999px;
+ background:#071631;
+ color:#ffe49a;
+ font-size:clamp(14px,1.5vw,21px);
+ box-shadow:0 0 18px #2991ff44;
+}
+
+/* Екі үлкен алтын жақтау */
+main{
+ max-width:1600px;
+ padding:26px 28px 40px;
+ gap:26px;
+ grid-template-columns:minmax(0,1.1fr) minmax(350px,1fr);
+}
+
+.panel{
+ position:relative;
+ padding:25px;
+ border:4px solid #e9bb5c;
+ border-radius:26px;
+ background:
+  radial-gradient(ellipse at top,#2458ab55,transparent 65%),
+  linear-gradient(145deg,#0b1c43fa,#030b23fc);
+ box-shadow:
+  inset 0 0 0 2px #fff0af66,
+  inset 0 0 40px #2676ff22,
+  0 0 0 2px #694018,
+  0 12px 35px #0009,
+  0 0 26px #338aff33;
+}
+
+.board-scroll{
+ padding:12px;
+ border-radius:17px;
+ background:
+  radial-gradient(ellipse at center,#1e479650,transparent 75%),
+  #020a20;
+ box-shadow:inset 0 0 35px #0009;
+}
+
+/* Алтын торкөздер */
+.crossword{
+ gap:3px;
+ min-width:460px;
+}
+
+.cell{
+ border:1px solid #d7b76a;
+ border-radius:5px;
+ background:linear-gradient(145deg,#2b5296,#102652 55%,#07152e);
+ box-shadow:
+  inset 1px 1px 2px #ffffff33,
+  inset -1px -2px 3px #0009;
+ color:#fff2bd;
+ text-shadow:0 1px 2px #000;
+}
+
+.cell small{
+ color:#ffe8a5;
+ font-weight:bold;
+}
+
+.cell.focused{
+ border-color:#fff0a3;
+ background:linear-gradient(145deg,#f8d775,#ad7924 55%,#614016);
+ color:#fff;
+ box-shadow:
+  inset 0 1px 3px #fff8,
+  0 0 9px #ffd65e88;
+}
+
+.cell.solved,
+.cell.correct{
+ border-color:#8affce;
+ background:linear-gradient(145deg,#31bb7e,#126140 60%,#083c2b);
+ color:#e4fff1;
+ box-shadow:inset 0 1px 2px #fff5,0 0 8px #38ff9944;
+}
+
+.cell.wrong{
+ border-color:#ff9bab;
+ background:linear-gradient(145deg,#e6546e,#8e253f 65%,#4e1125);
+ color:white;
+ box-shadow:0 0 10px #ff426b66;
+}
+
+/* Сұрақ нөмірлері */
+.subject{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ color:#ffe29b;
+ font-size:18px;
+}
+
+.subject::before{
+ content:"";
+ width:7px;
+ height:22px;
+ border-radius:5px;
+ background:linear-gradient(#fff2ae,#d69822);
+ box-shadow:0 0 12px #ffc24e66;
+}
+
+.number{
+ min-width:49px;
+ min-height:46px;
+ border:2px solid #d7ad55;
+ border-radius:12px;
+ color:#ffe8ac;
+ font-weight:bold;
+ background:linear-gradient(#2855a8,#0b214f);
+ box-shadow:
+  inset 0 1px 2px #fff5,
+  0 3px 0 #624117;
+ transition:transform .15s,filter .15s;
+}
+
+.number.active{
+ outline:2px solid #fff4c0;
+ outline-offset:2px;
+ background:linear-gradient(#c79b40,#684516);
+}
+
+.number.done{
+ background:linear-gradient(#24815d,#0e3d2f);
+ border-color:#75dfb0;
+}
+
+/* Қатысушы жауап жазатын панель */
+.meta{
+ display:inline-block;
+ margin:0 0 16px;
+ padding:9px 13px;
+ border:1px solid #547cbe;
+ border-radius:10px;
+ background:#102853;
+ color:#d4e6ff;
+ font-weight:bold;
+ line-height:1.6;
+}
+
+#clue{
+ min-height:125px;
+ color:#fff3d0;
+ font-size:clamp(21px,2vw,29px);
+ text-shadow:0 2px 3px #0008;
+}
+
+.answer{
+ margin-top:9px;
+ padding:19px 12px;
+ border:3px solid #d3ad5b;
+ border-radius:17px;
+ background:linear-gradient(#02091c,#0b1c40);
+ box-shadow:
+  inset 0 4px 15px #000b,
+  0 0 18px #307fff33;
+ color:#ffecb4;
+ font-size:clamp(23px,2.5vw,34px);
+ font-weight:bold;
+ caret-color:#ffe18a;
+}
+
+.answer.good{
+ background:linear-gradient(#0a3426,#126442);
+ border-color:#8affc7;
+ color:#d4ffe9;
+ box-shadow:0 0 25px #3bff9255;
+}
+
+.answer.bad{
+ background:linear-gradient(#3f1020,#741e35);
+ border-color:#ff91a7;
+ color:#ffe0e7;
+ box-shadow:0 0 25px #ff426655;
+}
+
+.actions .gold{
+ flex:1;
+ min-height:54px;
+ font-size:18px;
+}
+
+.message{
+ border:1px solid #6585bd55;
+ border-radius:14px;
+ background:#102044;
+ color:#dce8ff;
+}
+
+.message.good{
+ border-color:#7bf2b8;
+ background:linear-gradient(120deg,#0c3a2c,#155b40);
+ color:#d0ffe5;
+}
+
+.message.bad{
+ border-color:#ff96ac;
+ background:linear-gradient(120deg,#401426,#76243d);
+ color:#ffe0e7;
+}
+
+/* Көлемді қазақша пернетақта */
+.keyboard{
+ padding:14px;
+ border:1px solid #b88e4266;
+ border-radius:18px;
+ background:#020a1f;
+ gap:8px;
+ box-shadow:inset 0 3px 15px #0009;
+}
+
+.key{
+ min-height:46px;
+ border:1px solid #a6bde2;
+ border-bottom:4px solid #14264c;
+ border-radius:9px;
+ background:linear-gradient(#4168a8,#203e73 65%,#17315c);
+ box-shadow:inset 0 1px 1px #ffffff77,0 3px 3px #0008;
+ color:#fff4d5;
+ font-weight:bold;
+ transition:transform .12s,filter .12s;
+}
+
+.key.wide{
+ color:#ffe7a1;
+ border-color:#bd994e;
+ border-bottom-color:#604218;
+ background:linear-gradient(#725d35,#3c301e);
+}
+
+.legend{color:#bdcfee}
+#progress{color:#ffe39a;font-weight:bold}
+.complete{
+ padding:18px;
+ border:1px solid #77e9b5;
+ border-radius:14px;
+ background:#0b3e2c;
+}
+
+@media(max-width:1000px){
+ main{grid-template-columns:1fr}
+ .crossword{max-width:660px}
+ .panel{padding:18px}
+}
+
+@media(max-width:550px){
+ header{padding:16px 12px}
+ main{padding:18px 10px}
+ .scores{gap:9px}
+ .team{padding:12px 5px;border-radius:14px}
+ .keyboard{gap:5px;padding:9px}
+ .key{font-size:17px;min-height:43px}
+ .panel{padding:13px;border-width:3px}
+ #clue{min-height:0}
+}
+
+@media(prefers-reduced-motion:reduce){
+ *{transition:none!important}
+}
+</style>
 </head>
 <body>
 <header>
