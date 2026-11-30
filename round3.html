@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>МИФ ЛУДО · 3-кезең</title>
+
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark}
+
+body{
+ margin:0;
+ min-height:100vh;
+ font-family:Arial,sans-serif;
+ color:white;
+ background:
+  radial-gradient(ellipse at 10% 10%,#164e9c88,transparent 55%),
+  radial-gradient(ellipse at 95% 85%,#6929a766,transparent 55%),
+  #030a20;
+}
+
+button{font:inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{
+ outline:3px solid white;
+ outline-offset:4px;
+}
+
+.app{
+ max-width:1500px;
+ margin:auto;
+ padding:18px;
+}
+
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:15px;
+}
+
+.heading{text-align:center}
+
+h1{
+ margin:0;
+ color:#ffe29a;
+ font-size:clamp(34px,5vw,68px);
+ text-shadow:0 3px #83501b,0 0 30px #438bff;
+}
+
+.heading p{
+ margin:7px 0;
+ color:#c8dcff;
+ font-size:15px;
+}
+
+.btn{
+ min-height:47px;
+ padding:12px 18px;
+ border:2px solid #e8be66;
+ border-radius:14px;
+ color:white;
+ font-weight:bold;
+ background:linear-gradient(#2859aa,#071736);
+ box-shadow:
+  inset 0 1px 3px #ffffff77,
+  0 4px 0 #684316;
+}
+
+.btn:hover:not(:disabled){filter:brightness(1.2)}
+
+.gold{
+ color:#342008;
+ background:linear-gradient(#fff3bd,#ffc443 70%,#d9951e);
+}
+
+.scores{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:17px;
+ margin:20px 0;
+}
+
+.score{
+ text-align:center;
+ padding:13px 10px;
+ border:2px solid #bf9649;
+ border-radius:19px;
+ background:linear-gradient(#19468b,#06132f);
+ box-shadow:inset 0 0 0 2px #ffe8a322,0 4px 0 #553714;
+}
+
+.score.active{
+ border-color:#fff1b3;
+ box-shadow:0 0 25px #ffd46b77;
+}
+
+.score-name{
+ display:block;
+ font-weight:bold;
+ font-size:21px;
+ overflow-wrap:anywhere;
+}
+
+.score strong{
+ display:block;
+ margin:7px 0;
+ color:#ffe7a8;
+ font-size:28px;
+}
+
+.score small{color:#c0d8ff}
+
+.layout{
+ display:grid;
+ grid-template-columns:minmax(0,1.25fr) minmax(340px,1fr);
+ gap:23px;
+ align-items:start;
+}
+
+.panel{
+ padding:20px;
+ border:3px solid #e6bb60;
+ border-radius:26px;
+ background:linear-gradient(145deg,#122c5b,#030b20);
+ box-shadow:
+  inset 0 0 0 2px #fff0aa33,
+  0 10px 35px #0008,
+  0 0 24px #267dff22;
+}
+
+.board-heading{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ margin-bottom:12px;
+ color:#ffe4a1;
+}
+
+.board{
+ display:block;
+ width:100%;
+ max-height:70vh;
+ filter:drop-shadow(0 10px 5px #0007);
+}
+
+.note{
+ color:#bed3f5;
+ font-size:14px;
+ line-height:1.7;
+}
+
+.turn{
+ text-align:center;
+ padding:11px;
+ border:2px solid #dbb15b;
+ border-radius:999px;
+ color:#ffe5a0;
+ font-size:22px;
+ font-weight:bold;
+ background:#06142f;
+}
+
+.dice-space{
+ display:grid;
+ place-items:center;
+ height:145px;
+ perspective:650px;
+}
+
+.dice{
+ position:relative;
+ width:80px;
+ height:80px;
+ transform-style:preserve-3d;
+ transition:transform 1s cubic-bezier(.2,.7,.2,1);
+}
+
+.face{
+ position:absolute;
+ inset:0;
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ grid-template-rows:repeat(3,1fr);
+ padding:11px;
+ gap:5px;
+ border:2px solid #dcb965;
+ border-radius:13px;
+ background:linear-gradient(135deg,#fff,#ccdcf3);
+ backface-visibility:hidden;
+ box-shadow:inset 0 0 10px #7186ab44;
+}
+
+.pip{
+ border-radius:50%;
+ background:#102043;
+ box-shadow:inset 1px 2px 2px #000;
+}
+
+.face1{transform:translateZ(40px)}
+.face2{transform:rotateY(180deg) translateZ(40px)}
+.face3{transform:rotateY(90deg) translateZ(40px)}
+.face4{transform:rotateY(-90deg) translateZ(40px)}
+.face5{transform:rotateX(90deg) translateZ(40px)}
+.face6{transform:rotateX(-90deg) translateZ(40px)}
+
+#dieText{
+ text-align:center;
+ color:#ffe4a0;
+ margin:0 0 14px;
+}
+
+.wide{width:100%}
+
+.question{
+ margin-top:20px;
+ padding:17px;
+ border:2px solid #b38e45;
+ border-radius:18px;
+ background:#06132f;
+}
+
+.meta{
+ color:#ffe2a0;
+ font-size:15px;
+ font-weight:bold;
+}
+
+h2{
+ font-size:clamp(21px,2vw,28px);
+ line-height:1.5;
+ margin:14px 0;
+ color:#fff1d0;
+}
+
+.answers{
+ display:flex;
+ gap:13px;
+ margin-top:16px;
+}
+
+.answers button{
+ flex:1;
+ min-height:62px;
+ font-size:22px;
+}
+
+.true{background:linear-gradient(#269d70,#0a4b35)}
+.false{background:linear-gradient(#bd3c58,#65182f)}
+
+.feedback{
+ padding:16px;
+ margin:17px 0;
+ border-radius:14px;
+ line-height:1.7;
+}
+
+.feedback.good{
+ border:1px solid #7affbd;
+ background:#104a34;
+ color:#d0ffe6;
+}
+
+.feedback.bad{
+ border:1px solid #ff96ae;
+ background:#5b1a30;
+ color:#ffdde7;
+}
+
+.toolbar{
+ display:flex;
+ gap:10px;
+ margin-top:17px;
+ flex-wrap:wrap;
+}
+
+.warning{
+ color:#ffda88;
+ line-height:1.6;
+}
+
+.finish{
+ padding:17px;
+ margin-top:18px;
+ border:1px solid #79eab3;
+ border-radius:15px;
+ background:#103d30;
+ color:#c6ffe1;
+ line-height:1.8;
+}
+
+.pawn{transition:transform .2s ease}
+
+@media(max-width:950px){
+ .layout{grid-template-columns:1fr}
+ .board{max-height:none}
+}
+
+@media(max-width:550px){
+ .app{padding:12px}
+ header{flex-wrap:wrap;justify-content:center}
+ .heading{order:-1;width:100%}
+ .scores{gap:8px}
+ .score{padding:10px 5px}
+ .score-name{font-size:15px}
+ .score strong{font-size:22px}
+ .panel{padding:13px}
+}
+
+@media(prefers-reduced-motion:reduce){
+ .dice,.pawn{transition:none}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+ <button class="btn" id="home">← Басты бет</button>
+
+ <div class="heading">
+  <h1>МИФ ЛУДО</h1>
+  <p>3-КЕЗЕҢ · АҚИҚАТ ПА, ЖАЛҒАН БА?</p>
+ </div>
+
+ <button class="btn" id="fullscreen">⛶ Толық экран</button>
+</header>
+
+<div id="scores" class="scores"></div>
+<p id="warning" class="warning" role="status"></p>
+
+<main class="layout">
+
+ <section class="panel">
+  <div class="board-heading">
+   <strong>Үш топ · үш фишка</strong>
+   <span id="progress"></span>
+  </div>
+
+  <svg id="board"
+   class="board"
+   viewBox="0 0 680 680"
+   role="img"
+   aria-label="Үш топқа арналған Лудо тақтасы">
+  </svg>
+
+  <p class="note">
+   Фишка алғашқы дұрыс жауаптан кейін өз үйінен шығады.
+   Алты түсуін күтудің қажеті жоқ.
+   Дұрыс жауапқа +20 ұпай және текшедегі санға тең қадам беріледі.
+   Қате жауапта фишка орнында қалады.
+  </p>
+
+  <p class="note">
+   Әр топ бес рет ойнайды. Барлығы 15 тұжырым.
+   Соңында ең көп қадам жүрген топ осы жарыста жеңеді.
+   Фишкалар бірін-бірі шығармайды.
+   Қадамдары тең болса, ортақ орын беріледі.
+  </p>
+ </section>
+
+ <section class="panel">
+  <div id="turn" class="turn"></div>
+
+  <div class="dice-space">
+   <div id="dice" class="dice" aria-hidden="true"></div>
+  </div>
+
+  <p id="dieText" aria-live="polite"></p>
+
+  <button id="roll" class="btn gold wide">
+   ТЕКШЕНІ ЛАҚТЫРУ
+  </button>
+
+  <div id="question" class="question" hidden>
+   <p id="meta" class="meta"></p>
+   <h2 id="statement"></h2>
+
+   <p class="note">
+    Тұжырымды оқып, бір жауапты таңдаңыз.
+   </p>
+
+   <div id="answers" class="answers">
+    <button id="yes" class="btn true">АҚИҚАТ</button>
+    <button id="no" class="btn false">ЖАЛҒАН</button>
+   </div>
+  </div>
+
+  <div id="feedback"
+   class="feedback"
+   role="status"
+   aria-live="polite"
+   hidden>
+  </div>
+
+  <button id="next" class="btn gold wide" hidden>
+   КЕЛЕСІ ТОП →
+  </button>
+
+  <div id="finish" class="finish" hidden></div>
+
+  <div class="toolbar">
+   <button id="reset" class="btn">
+    Осы турды қайта бастау
+   </button>
+  </div>
+
+  <p class="note">
+   Жаңа нұсқада қайта бастағанда осы турда қосылған ұпайлар
+   ғана шегеріледі. Алдыңғы турлардың ұпайлары сақталады.
+  </p>
+ </section>
+
+</main>
+</div>
+
+<script>
+"use strict";
+
+const KEY="mif-aptalygy-v1";
+const $=id=>document.getElementById(id);
+const colors=["#2795ff","#bd49ff","#15d5b6"];
+
+/* Пән, тұжырым, түсіндірме, дұрыс жауап */
+const questions=[
+ [
+  "Математика",
+  "Кез келген тіктөртбұрыштың барлық қабырғалары тең.",
+  "Жалған. Тіктөртбұрыштың қарама-қарсы қабырғалары тең. Барлық қабырғалары тең тіктөртбұрыш — шаршы.",
+  false
+ ],
+ [
+  "Физика",
+  "Вакуумда бір биіктіктен тыныштық күйінен қатар жіберілген қауырсын мен металл шар бір мезетте түседі.",
+  "Ақиқат. Ауа кедергісі болмаған кезде олардың еркін түсу үдеулері бірдей.",
+  true
+ ],
+ [
+  "Информатика",
+  "Атауы мен көлемі бірдей екі файлдың мазмұны да міндетті түрде бірдей.",
+  "Жалған. Бірдей көлемдегі файлдарда әртүрлі деректер болуы мүмкін.",
+  false
+ ],
+ [
+  "Физика",
+  "Тұщы суда қалқып тұрған таза мұз ерігенде су деңгейі өзгермейді. Температуралық ұлғаю ескерілмейді.",
+  "Ақиқат. Еріген мұздан пайда болған судың көлемі мұз бастапқыда ығыстырған су көлеміне тең.",
+  true
+ ],
+ [
+  "Информатика",
+  "Бірнеше компьютер бір қате бағдарламаны қолданса, олардың бәрі бірдей қате жауап беруі мүмкін.",
+  "Ақиқат. Бірдей нәтиже оның міндетті түрде дұрыс екенін дәлелдемейді.",
+  true
+ ],
+ [
+  "Математика",
+  "Периметрлері бірдей екі тіктөртбұрыштың аудандары міндетті түрде тең.",
+  "Жалған. Қабырғалары 4 пен 4 және 2 мен 6 болатын тіктөртбұрыштардың периметрлері тең, аудандары әртүрлі.",
+  false
+ ],
+ [
+  "Информатика",
+  "Кәдімгі көшіру әрекетінен кейін бастапқы файл өз орнында қалады.",
+  "Ақиқат. Көшіру жаңа көшірме жасайды. Бастапқы файлды жою — бөлек әрекет.",
+  true
+ ],
+ [
+  "Математика",
+  "Кез келген жұп бүтін санның квадраты жұп болады.",
+  "Ақиқат. Жұп санды 2k деп жазсақ, оның квадраты 4k² болады және ол 2-ге бөлінеді.",
+  true
+ ],
+ [
+  "Физика",
+  "Металл қасық пен ағаш қасық бірдей температурада болса, олар қолға міндетті түрде бірдей сезіледі.",
+  "Жалған. Металл қолдан жылуды жылдамырақ әкететіндіктен, әдеттегі бөлме жағдайында суығырақ сезіледі.",
+  false
+ ],
+ [
+  "Математика",
+  "Тек қызыл, көк және жасыл шарлар бар қаптан қарамай төрт шар алсақ, кемінде екеуі бір түсті болады.",
+  "Ақиқат. Үш түске төрт шарды бөлгенде кемінде бір түс қайталанады.",
+  true
+ ],
+ [
+  "Физика",
+  "Бірдей күш түсіргенде тіреу ауданы ұлғайса, түсірілетін орташа қысым да ұлғаяды.",
+  "Жалған. Қысым күштің ауданға қатынасына тең. Күш өзгермесе, аудан ұлғайғанда қысым азаяды.",
+  false
+ ],
+ [
+  "Информатика",
+  "Бағдарлама он мысалда дұрыс жұмыс істесе, бұл оның барлық мүмкін деректе дұрыс жұмыс істейтінін дәлелдейді.",
+  "Жалған. Сыналмаған деректер мен ерекше жағдайларда қате болуы мүмкін.",
+  false
+ ],
+ [
+  "Физика",
+  "Найзағайды алдымен көріп, күркірегенін кейін естуіміздің себебі — жарықтың ауада дыбыстан жылдам таралуы.",
+  "Ақиқат. Жарқыл мен дыбыс бізге әртүрлі уақытта жетеді.",
+  true
+ ],
+ [
+  "Информатика",
+  "«Егер жаңбыр жауса, қолшатыр ал» деген нұсқау жаңбыр жаумағанда қолшатыр алуға тыйым салады.",
+  "Жалған. Бұл шарт жаңбыр жауғандағы әрекетті ғана анықтайды. Басқа жағдайға тыйым берілмеген.",
+  false
+ ],
+ [
+  "Математика",
+  "30 оқушының кемінде үшеуі бір айда туғанын туған күндерін білмей-ақ дәлелдеуге болады.",
+  "Ақиқат. Әр айда ең көбі екі оқушыдан болса, барлығы 24 оқушы ғана болар еді.",
+  true
+ ]
+];
+
+let game={};
+let state;
+let busy=false;
+let memoryOnly=false;
+let spin=0;
+
+function freshState(){
+ return {
+  step:0,
+  positions:[0,0,0],
+  phase:"ready",
+  die:0,
+  lastCorrect:null,
+  records:[],
+  legacyAwardsUnknown:false
+ };
+}
+
+function load(){
+ if(memoryOnly)return;
+
+ try{
+  game=JSON.parse(localStorage.getItem(KEY))||{};
+ }catch{
+  memoryOnly=true;
+ }
+
+ game.names=Array.isArray(game.names)&&game.names.length===3
+  ?game.names.map((name,i)=>
+    typeof name==="string"&&name.trim()
+     ?name.slice(0,30)
+     :(i+1)+"-топ")
+  :["1-топ","2-топ","3-топ"];
+
+ game.scores=Array.isArray(game.scores)&&game.scores.length===3
+  ?game.scores.map(n=>Number.isFinite(n)&&n>=0?n:0)
+  :[0,0,0];
+
+ const saved=game.ludoV1;
+
+ const valid=saved&&
+  Number.isInteger(saved.step)&&
+  saved.step>=0&&saved.step<=15&&
+  Array.isArray(saved.positions)&&
+  saved.positions.length===3&&
+  saved.positions.every(n=>Number.isInteger(n)&&n>=0&&n<=57)&&
+  ["ready","rolled","revealed","graded"].includes(saved.phase)&&
+  Number.isInteger(saved.die)&&
+  saved.die>=0&&saved.die<=6;
+
+ state=valid?saved:freshState();
+
+ if(state.phase==="revealed")state.phase="rolled";
+
+ if(!Array.isArray(state.records)){
+  state.legacyAwardsUnknown=
+   state.step>0||state.phase==="graded";
+  state.records=[];
+ }
+
+ game.ludoV1=state;
+}
+
+function save(){
+ game.ludoV1=state;
+
+ try{
+  localStorage.setItem(KEY,JSON.stringify(game));
+ }catch{
+  memoryOnly=true;
+ }
+
+ $("warning").textContent=memoryOnly
+  ?"Сақтау қолжетімсіз. Ойынды жалғастыруға болады, бірақ бетті жаңартпаңыз."
+  :"";
+}
+
+load();
+
+/* SVG тақта */
+const NS="http://www.w3.org/2000/svg";
+const board=$("board");
+
+function draw(tag,attributes={},text,parent=board){
+ const element=document.createElementNS(NS,tag);
+
+ Object.entries(attributes).forEach(([key,value])=>{
+  element.setAttribute(key,value);
+ });
+
+ if(text!==undefined)element.textContent=text;
+ parent.append(element);
+ return element;
+}
+
+const definitions=draw("defs");
+
+definitions.innerHTML=`
+ <linearGradient id="gold" x2="0" y2="1">
+  <stop stop-color="#fff3b6"/>
+  <stop offset=".45" stop-color="#bd8526"/>
+  <stop offset=".6" stop-color="#ffe29a"/>
+  <stop offset="1" stop-color="#a76b18"/>
+ </linearGradient>
+
+ <linearGradient id="tile" x2="1" y2="1">
+  <stop stop-color="#fff5da"/>
+  <stop offset="1" stop-color="#d4b878"/>
+ </linearGradient>
+
+ ${colors.map((color,i)=>`
+  <radialGradient id="pawn${i}" cx="30%" cy="20%">
+   <stop stop-color="#fff"/>
+   <stop offset=".3" stop-color="${color}"/>
+   <stop offset="1" stop-color="#081733"/>
+  </radialGradient>
+ `).join("")}
+`;
+
+draw("rect",{
+ x:6,y:6,width:668,height:668,
+ rx:30,fill:"url(#gold)"
+});
+
+draw("rect",{
+ x:17,y:17,width:646,height:646,rx:23,
+ fill:"#071b40",stroke:"#ffe09a","stroke-width":2
+});
+
+const UNIT=42;
+const OFFSET=25;
+
+function center(row,column){
+ return [
+  OFFSET+column*UNIT+UNIT/2,
+  OFFSET+row*UNIT+UNIT/2
+ ];
+}
+
+const bases=[
+ [0,0],
+ [0,9],
+ [9,0]
+];
+
+bases.forEach(([row,column],team)=>{
+ draw("rect",{
+  x:OFFSET+column*UNIT+3,
+  y:OFFSET+row*UNIT+3,
+  width:246,height:246,rx:22,
+  fill:colors[team],
+  "fill-opacity":.4,
+  stroke:"#ffe1a0",
+  "stroke-width":3
+ });
+
+ const [x,y]=center(row+2.5,column+2.5);
+
+ draw("circle",{
+  cx:x,cy:y,r:70,
+  fill:"#071a3d",
+  stroke:"url(#gold)",
+  "stroke-width":5
+ });
+
+ draw("text",{
+  x,y:y+105,
+  fill:"#ffdfa0",
+  "text-anchor":"middle",
+  "font-size":22,
+  "font-weight":"bold"
+ },(team+1)+"-ТОП");
+});
+
+/* Төртінші бұрыш — МИФ белгісі */
+draw("rect",{
+ x:406,y:406,width:246,height:246,rx:22,
+ fill:"#0c2250",stroke:"#e0b75a","stroke-width":3
+});
+
+draw("text",{
+ x:529,y:511,
+ fill:"#ffd984",
+ "text-anchor":"middle",
+ "font-size":55
+},"⚛");
+
+draw("text",{
+ x:529,y:565,
+ fill:"#ffe5a1",
+ "text-anchor":"middle",
+ "font-size":40,
+ "font-weight":"bold"
+},"МИФ");
+
+/* Ортақ сыртқы жол */
+const ring=[
+ [6,1],[6,2],[6,3],[6,4],[6,5],
+ [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
+ [0,7],[0,8],
+ [1,8],[2,8],[3,8],[4,8],[5,8],
+ [6,9],[6,10],[6,11],[6,12],[6,13],[6,14],
+ [7,14],[8,14],
+ [8,13],[8,12],[8,11],[8,10],[8,9],
+ [9,8],[10,8],[11,8],[12,8],[13,8],[14,8],
+ [14,7],[14,6],
+ [13,6],[12,6],[11,6],[10,6],[9,6],
+ [8,5],[8,4],[8,3],[8,2],[8,1],[8,0],
+ [7,0],[6,0]
+];
+
+/* Әр топтың орталық мәреге кіретін жеке жолы */
+const lanes=[
+ [[7,1],[7,2],[7,3],[7,4],[7,5]],
+ [[1,7],[2,7],[3,7],[4,7],[5,7]],
+ [[13,7],[12,7],[11,7],[10,7],[9,7]]
+];
+
+const starts=[0,13,39];
+
+const routes=starts.map((start,team)=>[
+ ...Array.from({length:51},(_,i)=>ring[(start+i)%52]),
+ ...lanes[team],
+ [7,7]
+]);
+
+function tile(row,column,fill){
+ draw("rect",{
+  x:OFFSET+column*UNIT+1,
+  y:OFFSET+row*UNIT+1,
+  width:40,height:40,rx:5,
+  fill,stroke:"#ba9850","stroke-width":1.5
+ });
+}
+
+ring.forEach(([row,column])=>{
+ tile(row,column,"url(#tile)");
+});
+
+lanes.forEach((lane,team)=>{
+ lane.forEach(([row,column])=>{
+  tile(row,column,colors[team]);
+ });
+});
+
+starts.forEach((start,team)=>{
+ const [row,column]=ring[start];
+ tile(row,column,colors[team]);
+
+ const [x,y]=center(row,column);
+ draw("text",{
+  x,y:y+6,
+  "text-anchor":"middle",
+  fill:"white",
+  "font-size":21
+ },"★");
+});
+
+/* Орталық мәре */
+const triangles=[
+ [[277,277],[340,340],[403,277]],
+ [[403,277],[340,340],[403,403]],
+ [[403,403],[340,340],[277,403]],
+ [[277,403],[340,340],[277,277]]
+];
+
+triangles.forEach((points,index)=>{
+ draw("polygon",{
+  points:points.map(p=>p.join(",")).join(" "),
+  fill:[colors[1],"#193963",colors[2],colors[0]][index],
+  stroke:"#ffe29a",
+  "stroke-width":2
+ });
+});
+
+draw("text",{
+ x:340,y:351,
+ "text-anchor":"middle",
+ "font-size":38
+},"🏆");
+
+/* Үш көлемді фишка */
+const pawnNodes=colors.map((color,team)=>{
+ const group=draw("g",{
+  class:"pawn",
+  role:"img",
+  "aria-label":(team+1)+"-топ фишкасы"
+ });
+
+ draw("ellipse",{
+  cx:0,cy:17,rx:14,ry:5,fill:"#0008"
+ },undefined,group);
+
+ draw("path",{
+  d:"M-7,-3 L-13,15 Q0,24 13,15 L7,-3 Z",
+  fill:"url(#pawn"+team+")",
+  stroke:"#ffe1a0",
+  "stroke-width":1.5
+ },undefined,group);
+
+ draw("circle",{
+  cx:0,cy:-11,r:10,
+  fill:"url(#pawn"+team+")",
+  stroke:"#c9eaff",
+  "stroke-width":1
+ },undefined,group);
+
+ return group;
+});
+
+function paintPawns(positions=state.positions){
+ const coordinates=positions.map((position,team)=>{
+  if(position===0){
+   return center(
+    bases[team][0]+2.5,
+    bases[team][1]+2.5
+   );
+  }
+
+  return center(...routes[team][Math.min(57,position)-1]);
+ });
+
+ coordinates.forEach(([x,y],team)=>{
+  const overlap=coordinates.some((point,index)=>
+   index!==team&&point[0]===x&&point[1]===y
+  );
+
+  const shift=overlap?(team-1)*11:0;
+  const scale=overlap?.8:1;
+
+  pawnNodes[team].setAttribute(
+   "transform",
+   `translate(${x+shift},${y-3}) scale(${scale})`
+  );
+ });
+}
+
+/* Алты қырлы текше */
+const pipPatterns={
+ 1:[4],
+ 2:[0,8],
+ 3:[0,4,8],
+ 4:[0,2,6,8],
+ 5:[0,2,4,6,8],
+ 6:[0,2,3,5,6,8]
+};
+
+[1,6,3,4,2,5].forEach((value,index)=>{
+ const face=document.createElement("div");
+ face.className="face face"+(index+1);
+
+ for(let position=0;position<9;position++){
+  const pip=document.createElement("span");
+
+  if(pipPatterns[value].includes(position)){
+   pip.className="pip";
+  }
+
+  face.append(pip);
+ }
+
+ $("dice").append(face);
+});
+
+const rotations={
+ 1:[0,0],
+ 6:[0,180],
+ 3:[0,-90],
+ 4:[0,90],
+ 2:[-90,0],
+ 5:[90,0]
+};
+
+function showDie(value,animate=false){
+ if(animate)spin+=720;
+
+ const [x,y]=rotations[value||1];
+
+ $("dice").style.transform=
+  `rotateX(${x+spin}deg) rotateY(${y+spin}deg)`;
+}
+
+function randomDie(){
+ const buffer=new Uint32Array(1);
+
+ do{
+  crypto.getRandomValues(buffer);
+ }while(buffer[0]>=4294967292);
+
+ return buffer[0]%6+1;
+}
+
+/* Экранды жаңарту */
+function render(){
+ paintPawns();
+ $("scores").replaceChildren();
+
+ game.names.forEach((name,team)=>{
+  const card=document.createElement("div");
+
+  card.className="score"+
+   (state.step<15&&state.step%3===team?" active":"");
+
+  const label=document.createElement("span");
+  label.className="score-name";
+  label.style.color=colors[team];
+  label.textContent=name;
+
+  const score=document.createElement("strong");
+  score.textContent=game.scores[team]+" ҰПАЙ";
+
+  const steps=document.createElement("small");
+  steps.textContent="Жүрген қадам: "+state.positions[team];
+
+  card.append(label,score,steps);
+  $("scores").append(card);
+ });
+
+ const finished=state.step===15;
+ const graded=state.phase==="graded";
+
+ $("progress").textContent=
+  Math.min(15,state.step+(graded?1:0))+" / 15";
+
+ $("turn").textContent=finished
+  ?"КЕЗЕҢ АЯҚТАЛДЫ"
+  :"КЕЗЕК: "+game.names[state.step%3];
+
+ $("roll").disabled=
+  busy||finished||state.phase!=="ready";
+
+ $("reset").disabled=busy;
+ $("home").disabled=busy;
+
+ $("dieText").textContent=state.die
+  ?"Түскен сан: "+state.die
+  :"Текшені лақтырыңыз";
+
+ $("question").hidden=
+  busy||finished||state.phase==="ready";
+
+ $("feedback").hidden=busy||finished||!graded;
+ $("next").hidden=busy||finished||!graded;
+ $("answers").hidden=graded;
+ $("finish").hidden=!finished;
+
+ if(!finished){
+  const question=questions[state.step];
+
+  $("meta").textContent=
+   (state.step+1)+" / 15 · "+question[0];
+
+  $("statement").textContent=question[1];
+
+  if(graded){
+   $("feedback").className=
+    "feedback "+(state.lastCorrect?"good":"bad");
+
+   $("feedback").textContent=
+    (state.lastCorrect
+     ?"ДҰРЫС! +20 ұпай. "
+     :"ҚАТЕ. Ұпай қосылмады. ")+question[2];
+  }
+
+  $("next").textContent=state.step===14
+   ?"ҚОРЫТЫНДЫНЫ КӨРУ"
+   :"КЕЛЕСІ ТОП →";
+
+ }else{
+  const maximum=Math.max(...state.positions);
+
+  const winners=game.names.filter((name,team)=>
+   state.positions[team]===maximum
+  );
+
+  $("finish").textContent=
+   "🏆 Жарыс жеңімпазы: "+winners.join(", ")+
+   ". Жүргені: "+maximum+
+   " қадам. Жалпы ұпайлар басты беттегі рейтингте сақталды.";
+ }
+
+ $("warning").textContent=memoryOnly
+  ?"Сақтау қолжетімсіз. Бетті жаңартпаңыз."
+  :"";
+}
+
+/* Текшені бір рет лақтыру */
+$("roll").onclick=()=>{
+ if(busy)return;
+
+ load();
+
+ if(state.step>=15||state.phase!=="ready"){
+  render();
+  return;
+ }
+
+ state.die=randomDie();
+ state.phase="rolled";
+ save();
+
+ busy=true;
+ render();
+
+ $("dieText").textContent="Текше айналып жатыр…";
+ showDie(state.die,true);
+
+ setTimeout(()=>{
+  busy=false;
+  render();
+ },1100);
+};
+
+/* Қатысушы жауабын автоматты тексеру */
+async function choose(selected){
+ if(busy)return;
+
+ load();
+
+ if(state.step>=15||state.phase!=="rolled"){
+  render();
+  return;
+ }
+
+ const team=state.step%3;
+ const correct=selected===questions[state.step][3];
+ const oldPosition=state.positions[team];
+
+ if(correct){
+  game.scores[team]+=20;
+
+  state.positions[team]=Math.min(
+   57,
+   oldPosition+state.die
+  );
+ }
+
+ state.lastCorrect=correct;
+ state.phase="graded";
+
+ state.records.push({
+  step:state.step,
+  team,
+  points:correct?20:0
+ });
+
+ save();
+
+ const target=state.positions[team];
+ busy=true;
+ render();
+
+ if(correct){
+  for(
+   let position=oldPosition+1;
+   position<=target;
+   position++
+  ){
+   const visualPositions=[...state.positions];
+   visualPositions[team]=position;
+   paintPawns(visualPositions);
+
+   await new Promise(resolve=>setTimeout(resolve,220));
+  }
+ }
+
+ busy=false;
+ render();
+}
+
+$("yes").onclick=()=>choose(true);
+$("no").onclick=()=>choose(false);
+
+/* Келесі кезек */
+$("next").onclick=()=>{
+ if(busy)return;
+
+ load();
+
+ if(state.phase!=="graded"||state.step>=15){
+  render();
+  return;
+ }
+
+ state.step++;
+ state.phase="ready";
+ state.die=0;
+ save();
+
+ showDie(1);
+ render();
+};
+
+/* Тек үшінші турды қайта бастау */
+$("reset").onclick=()=>{
+ if(busy)return;
+
+ load();
+
+ if(state.legacyAwardsUnknown){
+  alert(
+   "Ескі нұсқадағы ұпайлардың толық есебі сақталмаған. "+
+   "Оларды автоматты шегеру мүмкін емес. "+
+   "Қазір ойын бұрынғы орнынан жалғасады."
+  );
+  return;
+ }
+
+ const accepted=confirm(
+  "Үшінші турды қайта бастаймыз ба? "+
+  "Тек осы турда қосылған ұпайлар шегеріледі."
+ );
+
+ if(!accepted)return;
+
+ const earned=[0,0,0];
+
+ state.records.forEach(record=>{
+  if(
+   Number.isInteger(record.team)&&
+   record.team>=0&&record.team<3&&
+   record.points===20
+  ){
+   earned[record.team]+=20;
+  }
+ });
+
+ game.scores=game.scores.map((score,team)=>
+  Math.max(0,score-earned[team])
+ );
+
+ state=freshState();
+ save();
+ showDie(1);
+ render();
+};
+
+$("home").onclick=()=>{
+ if(!busy)location.href="index.html";
+};
+
+$("fullscreen").onclick=async()=>{
+ try{
+  if(document.fullscreenElement){
+   await document.exitFullscreen();
+  }else{
+   await document.documentElement.requestFullscreen();
+  }
+ }catch{}
+};
+
+/* Басқа бетте өзгерген ұпайларды жаңарту */
+window.addEventListener("storage",event=>{
+ if(event.key===KEY&&!busy){
+  load();
+  showDie(state.die||1);
+  render();
+ }
+});
+
+showDie(state.die||1);
+render();
+</script>
+</body>
+</html>
